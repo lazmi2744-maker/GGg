@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Masterpiece World 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#ff6b6b; --yellow:#ffd93d; --mint:#6bcb77;
+  --blue:#4d96ff;  --purple:#c77dff; --dark:#2d2d3a;
+  --card:rgba(255,255,255,0.90);
+  --sh:0 8px 32px rgba(77,150,255,0.18),0 2px 8px rgba(0,0,0,0.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Nunito',sans-serif;touch-action:none;background:#d4eeff;}
+
+/* ── BG ── */
+#bg-layer{position:fixed;inset:0;z-index:1;
+  background:url('https://i.postimg.cc/0QNmR9Qn/200w.gif') center/cover no-repeat;
+  filter:blur(6px) brightness(0.52) saturate(1.3);transition:opacity .55s;}
+#sky-wash{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(170,215,255,.50) 0%,rgba(205,232,255,.28) 42%,
+    rgba(255,238,195,.20) 78%,rgba(255,215,155,.38) 100%);
+  transition:background 8s ease;}
+#top-light{position:fixed;top:-120px;left:50%;transform:translateX(-50%);
+  width:780px;height:480px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,255,255,.13) 0%,transparent 70%);
+  pointer-events:none;z-index:2;transition:opacity 4s ease;}
+
+/* ── CLOUDS ── */
+#clouds{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;}
+.cloud{position:absolute;background:rgba(255,255,255,.52);border-radius:999px;
+  filter:blur(24px);animation:cDrift linear infinite;}
+.c1{width:230px;height:82px;top:7%;animation-duration:30s;animation-delay:-5s;}
+.c2{width:160px;height:58px;top:17%;animation-duration:23s;animation-delay:-11s;}
+.c3{width:310px;height:96px;top:4%;animation-duration:38s;animation-delay:-20s;}
+.c4{width:135px;height:52px;top:24%;animation-duration:20s;animation-delay:-7s;}
+@keyframes cDrift{from{transform:translateX(-380px);}to{transform:translateX(calc(100vw + 380px));}}
+#dots{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.035;
+  background-image:radial-gradient(circle,var(--blue) 2px,transparent 2px);
+  background-size:42px 42px;}
+#vignette{position:fixed;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse 88% 84% at 50% 50%,transparent 42%,rgba(15,25,55,.60) 100%);
+  transition:background 6s ease;}
+
+/* ── FLASH ── */
+#hit-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;}
+#lightning-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .08s;}
+#particle-canvas{position:fixed;inset:0;pointer-events:none;z-index:60;}
+#star-canvas{position:fixed;inset:0;pointer-events:none;z-index:5;}
+/* Weather canvas sits above bg but below game */
+#weather-canvas{position:fixed;inset:0;pointer-events:none;z-index:6;}
+/* Sparkle trail canvas — above everything non-UI */
+#trail-canvas{position:fixed;inset:0;pointer-events:none;z-index:55;}
+
+/* ── GROUND ── */
+#ground{position:fixed;bottom:0;left:0;right:0;z-index:6;pointer-events:none;}
+#grass-strip{position:absolute;bottom:0;left:0;right:0;height:96px;
+  background:linear-gradient(to top,rgba(68,152,68,.30) 0%,rgba(90,185,90,.12) 55%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to top,black 38%,transparent 100%);
+  mask-image:linear-gradient(to top,black 38%,transparent 100%);}
+#ground-shine{position:absolute;bottom:54px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28) 22%,rgba(255,255,255,.48) 50%,rgba(255,255,255,.28) 78%,transparent);}
+#platform{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);
+  width:320px;height:28px;
+  background:radial-gradient(ellipse,rgba(60,100,200,.20) 0%,transparent 72%);
+  filter:blur(14px);border-radius:50%;
+  animation:platGlow 3s ease-in-out infinite alternate;}
+@keyframes platGlow{from{opacity:.6;transform:translateX(-50%) scaleX(.9);}to{opacity:1;transform:translateX(-50%) scaleX(1.08);}}
+
+/* ── GAME CONTENT ── */
+#game-content{position:relative;width:100vw;height:100vh;
+  display:flex;justify-content:center;align-items:flex-end;z-index:10;overflow:hidden;}
+.screen-shake{animation:scrShake .32s ease-in-out;}
+@keyframes scrShake{
+  0%,100%{transform:translate(0,0);}20%{transform:translate(-9px,4px);}
+  40%{transform:translate(9px,-4px);}60%{transform:translate(-6px,6px);}80%{transform:translate(6px,-6px);}}
+
+/* ── SHADOW ── */
+#shadow{position:absolute;bottom:57px;left:50%;transform:translateX(-50%);
+  width:270px;height:24px;
+  background:radial-gradient(ellipse,rgba(40,60,140,.28) 0%,transparent 70%);
+  filter:blur(11px);border-radius:50%;z-index:15;transition:width .18s,opacity .18s;
+  animation:shadowBob 2.6s ease-in-out infinite alternate;}
+@keyframes shadowBob{from{opacity:.55;transform:translateX(-50%) scaleX(.87);}to{opacity:1;transform:translateX(-50%) scaleX(1.09);}}
+
+/* ── PET CONTAINER ── */
+#pet-container{position:relative;
+  width:min(460px,88vw);height:min(560px,68vh);
+  margin-bottom:clamp(44px,7vh,64px);z-index:20;}
+#dog-name{
+  position:absolute;top:-36px;left:50%;transform:translateX(-50%);
+  font-family:'Fredoka One',cursive;font-size:15px;letter-spacing:.8px;
+  color:#fff;background:rgba(77,150,255,.75);
+  padding:4px 16px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 3px 12px rgba(77,150,255,.35);border:2px solid rgba(255,255,255,.55);
+  pointer-events:none;z-index:25;animation:namePulse 4s ease-in-out infinite alternate;}
+@keyframes namePulse{from{transform:translateX(-50%) scale(1);}to{transform:translateX(-50%) scale(1.04);}}
+
+/* ── PET IMAGE ── */
+/* ── BOB LAYER — wraps pet-img + attached props so they all bob in perfect sync ── */
+#pet-bob-layer{
+  position:absolute;inset:0;
+  animation:petBob 3.2s ease-in-out infinite;
+  will-change:transform;}
+
+#pet-img{
+  width:100%;height:100%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 28px 38px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(77,150,255,.18));
+  transition:filter .35s ease;will-change:filter;}
+@keyframes petBob{
+  0%,100%{transform:translateY(0) rotate(0deg) scaleX(1);}
+  28%{transform:translateY(-16px) rotate(.8deg) scaleX(.99);}
+  68%{transform:translateY(-11px) rotate(-.5deg) scaleX(1.01);}}
+#pet-img.glow-pet{
+  filter:drop-shadow(0 28px 38px rgba(0,0,0,.55))
+         drop-shadow(0 0 44px rgba(255,140,200,.90)) drop-shadow(0 0 18px rgba(255,200,230,.65));}
+#pet-img.glow-sleep{
+  filter:drop-shadow(0 28px 38px rgba(0,0,0,.55))
+         drop-shadow(0 0 30px rgba(140,170,255,.60));opacity:.87;}
+
+/* ── PET AURA ── */
+#pet-aura{
+  position:absolute;inset:-18px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,150,200,.18) 30%,transparent 72%);
+  pointer-events:none;z-index:19;opacity:0;transition:opacity .4s;
+  animation:auraBreath 1.8s ease-in-out infinite alternate;}
+#pet-aura.on{opacity:1;}
+@keyframes auraBreath{from{transform:scale(.97);}to{transform:scale(1.04);}}
+
+/* ── HIT BOXES ── */
+.hitbox{position:absolute;z-index:100;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
+#head-hit {top:5%;left:25%;width:50%;height:24%;}
+#hand-hit {top:35%;left:5%;width:90%;height:20%;}
+#belly-hit{top:55%;left:20%;width:60%;height:25%;}
+#leg-hit  {bottom:4%;left:10%;width:80%;height:16%;}
+
+/* ── BUBBLE ── */
+.bubble{background:var(--card);border-radius:22px;border:2.5px solid rgba(255,255,255,.92);
+  box-shadow:var(--sh),inset 0 2px 0 rgba(255,255,255,.65);position:relative;overflow:hidden;}
+.bubble::before{content:'';position:absolute;top:0;left:0;right:0;height:48%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.32),transparent);
+  border-radius:20px 20px 0 0;pointer-events:none;}
+
+/* ── TOP UI ── */
+#top-ui{position:fixed;top:8px;width:100%;
+  display:flex;flex-direction:column;align-items:center;gap:5px;z-index:500;pointer-events:none;}
+.stat-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0 4px;}
+.stat-card{padding:5px clamp(8px,2.5vw,16px);font-family:'Fredoka One',cursive;font-size:clamp(12px,2.8vw,15px);
+  letter-spacing:.4px;color:var(--dark);white-space:nowrap;}
+#combo-card{min-width:110px;text-align:center;background:linear-gradient(135deg,#fff9f0,#fff0f5);}
+#combo-card .cval{color:var(--coral);font-size:clamp(14px,3.5vw,19px);}
+#combo-card.pop{animation:cPop .28s cubic-bezier(.36,.07,.19,.97);}
+@keyframes cPop{0%{transform:scale(1)}45%{transform:scale(1.24) rotate(-3deg)}75%{transform:scale(.93) rotate(2deg)}100%{transform:scale(1)}}
+#mic-card{background:linear-gradient(135deg,#f0fff4,#e8f4ff);font-size:clamp(10px,2.2vw,12px);color:#3d8055;padding:5px clamp(8px,2vw,14px);letter-spacing:.3px;}
+#mood-card{min-width:130px;text-align:center;background:linear-gradient(135deg,#fff0f9,#f0f9ff);}
+#mood-bar-wrap{width:clamp(70px,15vw,110px);height:7px;background:rgba(0,0,0,.08);border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px;}
+#mood-bar-fill{height:100%;border-radius:5px;transition:width .4s ease,background .4s ease;background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcb77);}
+#mood-emoji{font-size:15px;vertical-align:middle;}
+
+/* ── MUSIC PLAYER ── */
+#music-player{width:92%;max-width:354px;padding:10px 17px;
+  display:flex;align-items:center;gap:12px;pointer-events:auto;
+  background:linear-gradient(135deg,#fff9f0,#f0f7ff);}
+.eq{display:flex;gap:3px;align-items:flex-end;height:18px;flex-shrink:0;}
+.eq-b{width:4px;border-radius:3px;animation:eqA .5s ease-in-out infinite alternate;}
+.eq-b:nth-child(1){height:6px;background:var(--coral);animation-duration:.44s;}
+.eq-b:nth-child(2){height:12px;background:var(--blue);animation-duration:.67s;}
+.eq-b:nth-child(3){height:7px;background:var(--yellow);animation-duration:.40s;}
+.eq-b:nth-child(4){height:13px;background:var(--mint);animation-duration:.72s;}
+.eq-b.off{animation:none;height:4px!important;opacity:.28;}
+@keyframes eqA{to{transform:scaleY(2.3);}}
+#track-name{font-family:'Fredoka One',cursive;font-size:13px;color:var(--dark);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;}
+#prog-bar{width:100%;height:5px;background:rgba(0,0,0,.07);border-radius:5px;margin-top:4px;overflow:hidden;}
+#prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));
+  border-radius:5px;transition:width .4s linear;}
+.pbtn{background:none;border:none;cursor:pointer;font-size:17px;
+  transition:transform .14s;flex-shrink:0;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14));}
+.pbtn:hover{transform:scale(1.3) rotate(-5deg);}.pbtn:active{transform:scale(.9);}
+
+/* ── TREAT BUTTON ── */
+#treat-btn{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  font-family:'Fredoka One',cursive;font-size:15px;letter-spacing:.5px;
+  color:#fff;background:linear-gradient(135deg,#ff9f43,#ff6b6b);
+  border:none;border-radius:999px;padding:10px 28px;
+  cursor:pointer;z-index:500;pointer-events:auto;
+  box-shadow:0 6px 0 rgba(200,80,40,.32),0 10px 24px rgba(255,140,80,.38);
+  transition:transform .13s,box-shadow .13s;-webkit-tap-highlight-color:transparent;}
+#treat-btn:active{transform:translateX(-50%) translateY(4px);
+  box-shadow:0 2px 0 rgba(200,80,40,.32),0 4px 12px rgba(255,140,80,.28);}
+
+/* ── SIDE MENUS ── */
+.side-menu{position:fixed;top:128px;width:clamp(44px,8vw,58px);max-height:55vh;z-index:200;
+  padding:7px 4px;display:flex;flex-direction:column;align-items:center;
+  overflow-y:auto;overflow-x:hidden;pointer-events:auto;scrollbar-width:none;}
+.side-menu::-webkit-scrollbar{display:none;}
+.left-menu{left:4px;}.right-menu{right:4px;}
+.menu-lbl{font-family:'Fredoka One',cursive;font-size:9px;letter-spacing:.7px;
+  color:rgba(45,45,58,.48);margin-bottom:5px;text-align:center;}
+.menu-thumb{width:clamp(34px,6.5vw,46px);height:clamp(34px,6.5vw,46px);margin-bottom:5px;object-fit:cover;cursor:pointer;
+  border-radius:10px;border:2px solid rgba(255,255,255,.82);
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+  transition:transform .17s cubic-bezier(.175,.885,.32,1.275),box-shadow .17s;
+  filter:brightness(.93) saturate(.9);}
+.menu-thumb:hover{transform:scale(1.14) rotate(3deg);
+  box-shadow:0 6px 20px rgba(77,150,255,.35);filter:brightness(1.06) saturate(1.12);}
+
+/* ── PROPS ── */
+.prop{position:absolute;cursor:move;z-index:25;touch-action:none;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.40));transition:filter .2s;}
+.prop.selected{filter:drop-shadow(0 8px 16px rgba(0,0,0,.40))
+  drop-shadow(0 0 0 5px rgba(255,107,107,.60));outline:3px dashed var(--coral);outline-offset:6px;}
+.prop.on-dog{position:absolute;z-index:26;cursor:move;}
+
+/* Prop attached to dog — no own animation, inherits petBob from parent */
+.prop.on-dog.prop-float,.prop.on-dog.prop-bounce,.prop.on-dog.prop-spin,
+.prop.on-dog.prop-sway,.prop.on-dog.prop-pulse,.prop.on-dog.prop-wobble,.prop.on-dog.prop-hop{
+  animation:none!important;}
+
+/* ── BOTTOM BUTTONS ROW ── */
+#bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;height:72px;
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(6px,2vw,14px);padding:0 clamp(60px,12vw,90px);
+  z-index:500;pointer-events:none;}
+#bottom-bar > *{pointer-events:auto;}
+
+.round-btn{
+  font-size:clamp(18px,4vw,22px);
+  background:rgba(255,255,255,.88);border:2.5px solid rgba(255,255,255,.92);
+  border-radius:999px;width:clamp(42px,9vw,48px);height:clamp(42px,9vw,48px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.15);
+  transition:transform .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent;
+  flex-shrink:0;}
+.round-btn:active{transform:scale(.86)!important;}
+
+#treat-btn{
+  font-family:'Fredoka One',cursive;font-size:clamp(13px,3vw,15px);letter-spacing:.5px;
+  color:#fff;background:linear-gradient(135deg,#ff9f43,#ff6b6b);
+  border:none;border-radius:999px;padding:10px clamp(14px,3vw,26px);
+  cursor:pointer;box-shadow:0 6px 0 rgba(200,80,40,.32),0 10px 24px rgba(255,140,80,.38);
+  transition:transform .13s,box-shadow .13s;-webkit-tap-highlight-color:transparent;flex-shrink:0;}
+#treat-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(200,80,40,.32),0 4px 12px rgba(255,140,80,.28);}
+
+#weather-btn{background:rgba(255,255,255,.88);}
+#photo-btn{background:rgba(255,255,255,.88);}
+#studio-btn{background:linear-gradient(135deg,#c77dff,#4d96ff);color:#fff;box-shadow:0 5px 16px rgba(199,125,255,.45);}
+#anim-btn{background:rgba(255,255,255,.88);}
+#anim-btn.off{background:rgba(200,200,200,.7);opacity:.65;}
+
+/* ── PROP ACTIONS ── */
+#prop-actions{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  padding:10px 14px;display:none;gap:8px;z-index:600;pointer-events:auto;
+  flex-wrap:wrap;justify-content:center;max-width:min(96vw,400px);}
+.act-btn{font-family:'Fredoka One',cursive;font-size:clamp(11px,2.5vw,14px);color:var(--dark);
+  padding:8px clamp(12px,2.5vw,18px);cursor:pointer;border:none;border-radius:999px;
+  transition:transform .14s,box-shadow .14s;box-shadow:0 4px 12px rgba(0,0,0,.14);
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.act-btn:active{transform:scale(.93);}
+.act-btn.del{background:linear-gradient(135deg,#ff6b6b,#ff4757);color:#fff;}
+.act-btn.ok {background:linear-gradient(135deg,#6bcb77,#4dab59);color:#fff;}
+.act-btn.dog{background:linear-gradient(135deg,#4d96ff,#c77dff);color:#fff;}
+.act-btn.anim{background:linear-gradient(135deg,#ffd93d,#ff9f43);color:#fff;}
+
+/* ── HIT WORDS ── */
+.hit-word{position:fixed;pointer-events:none;z-index:400;
+  font-family:'Fredoka One',cursive;font-size:29px;
+  -webkit-text-stroke:2.5px var(--dark);paint-order:stroke fill;
+  animation:hwAnim .82s cubic-bezier(.175,.885,.32,1.275) forwards;white-space:nowrap;transform-origin:center bottom;}
+@keyframes hwAnim{0%{transform:scale(.2) rotate(-12deg);opacity:1;}32%{transform:scale(1.32) rotate(5deg);opacity:1;}58%{transform:translateY(-48px) scale(1.06) rotate(-2deg);opacity:1;}100%{transform:translateY(-108px) scale(.68) rotate(3deg);opacity:0;}}
+.hit-word.mega{font-size:40px;animation:megaAnim .95s cubic-bezier(.175,.885,.32,1.275) forwards;}
+@keyframes megaAnim{0%{transform:scale(.1) rotate(-14deg);opacity:1;}28%{transform:scale(1.52) rotate(7deg);opacity:1;}52%{transform:translateY(-38px) scale(1.12) rotate(-3deg);opacity:1;}100%{transform:translateY(-128px) scale(.58) rotate(5deg);opacity:0;}}
+
+/* ── HIT RIPPLE ── */
+.hit-ripple{position:fixed;pointer-events:none;z-index:390;border-radius:50%;
+  transform:translate(-50%,-50%) scale(0);animation:rippleOut .5s ease-out forwards;}
+@keyframes rippleOut{0%{transform:translate(-50%,-50%) scale(0);opacity:.7;}100%{transform:translate(-50%,-50%) scale(3.5);opacity:0;}}
+
+/* ── HEARTS ── */
+.pet-heart{position:fixed;pointer-events:none;z-index:450;
+  animation:heartUp 1.25s ease-out forwards;will-change:transform,opacity;}
+@keyframes heartUp{0%{transform:translateY(0) scale(.5) rotate(-12deg);opacity:1;}38%{transform:translateY(-32px) scale(1.18) rotate(9deg);opacity:1;}100%{transform:translateY(-96px) scale(.65) rotate(-4deg);opacity:0;}}
+
+/* ── ZZZ ── */
+.zzz{position:fixed;pointer-events:none;z-index:450;
+  font-family:'Fredoka One',cursive;color:#9db4f8;
+  -webkit-text-stroke:1.4px #607fcc;paint-order:stroke fill;animation:zzzUp 2.5s ease-out forwards;}
+@keyframes zzzUp{0%{transform:translateY(0) scale(.62);opacity:.9;}58%{transform:translateY(-75px) scale(1.08);opacity:.72;}100%{transform:translateY(-155px) scale(.48);opacity:0;}}
+
+/* ── PET INDICATOR ── */
+#pet-indicator{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);
+  font-family:'Fredoka One',cursive;font-size:14px;color:#ff80bf;
+  background:rgba(255,255,255,.88);padding:6px 18px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(255,120,175,.28);border:2px solid rgba(255,155,198,.45);
+  pointer-events:none;z-index:300;opacity:0;transition:opacity .28s;white-space:nowrap;}
+#pet-indicator.show{opacity:1;}
+
+/* ── STATUS BANNER ── */
+#status-banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Fredoka One',cursive;font-size:clamp(24px,5.2vw,50px);
+  pointer-events:none;z-index:800;opacity:0;text-align:center;white-space:nowrap;
+  text-shadow:0 4px 18px rgba(0,0,0,.28),-2px -2px 0 rgba(255,255,255,.45);}
+#status-banner.show{animation:banPop 2s cubic-bezier(.175,.885,.32,1.275) forwards;}
+@keyframes banPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3);}22%{opacity:1;transform:translate(-50%,-50%) scale(1.16);}55%{opacity:1;transform:translate(-50%,-50%) scale(1);}84%{opacity:1;transform:translate(-50%,-50%) scale(1);}100%{opacity:0;transform:translate(-50%,-58%) scale(.82);}}
+
+/* ════════════════════════════════
+   ✦ SPEECH BUBBLE
+════════════════════════════════ */
+#speech-bubble{
+  position:absolute;bottom:calc(100% + 10px);left:50%;
+  transform:translateX(-50%) scale(0);transform-origin:bottom center;
+  background:rgba(255,255,255,.96);
+  border:2.5px solid rgba(77,150,255,.35);
+  border-radius:18px;padding:9px 16px;
+  font-family:'Fredoka One',cursive;font-size:clamp(11px,2.8vw,14px);
+  color:var(--dark);white-space:nowrap;
+  box-shadow:0 6px 22px rgba(77,150,255,.18);
+  pointer-events:none;z-index:30;
+  transition:transform .28s cubic-bezier(.175,.885,.32,1.275);
+}
+#speech-bubble.show{transform:translateX(-50%) scale(1);}
+#speech-bubble::after{
+  content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+  border:6px solid transparent;border-top-color:rgba(255,255,255,.96);
+  filter:drop-shadow(0 3px 2px rgba(77,150,255,.10));
+}
+
+/* ════════════════════════════════
+   ✦ NEW FEATURE 3: THROWABLE BALL
+════════════════════════════════ */
+#ball{
+  position:fixed;width:52px;height:52px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff 0%,#6bcb77 35%,#3a8a45 100%);
+  box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 2px 6px rgba(255,255,255,.5);
+  z-index:80;cursor:grab;display:none;pointer-events:auto;
+  transition:box-shadow .15s;will-change:transform;
+}
+#ball.dragging{cursor:grabbing;box-shadow:0 12px 32px rgba(0,0,0,.4);}
+/* laces */
+#ball::before,#ball::after{
+  content:'';position:absolute;border-radius:50%;
+  border:2px solid rgba(255,255,255,.55);}
+#ball::before{width:60%;height:60%;top:20%;left:20%;}
+#ball::after {width:30%;height:80%;top:10%;left:35%;}
+
+/* ════════════════════════════════
+   ✦ NEW FEATURE 4: STREAK FIRE
+   — surrounds the dog at high combos
+════════════════════════════════ */
+#combo-fire{
+  position:absolute;inset:-30px;border-radius:50%;
+  pointer-events:none;z-index:18;opacity:0;
+  transition:opacity .6s;
+}
+#combo-fire.on{opacity:1;}
+.flame{
+  position:absolute;font-size:28px;
+  animation:flameDance ease-in-out infinite alternate;
+}
+@keyframes flameDance{
+  from{transform:translateY(0) rotate(-12deg) scale(1);}
+  to  {transform:translateY(-14px) rotate(12deg) scale(1.2);}
+}
+
+/* ════════════════════════════════
+   ✦ NEW FEATURE 5: DAY/NIGHT badge
+════════════════════════════════ */
+#time-badge{
+  position:fixed;top:10px;right:10px;
+  font-family:'Fredoka One',cursive;font-size:13px;
+  color:rgba(255,255,255,.9);
+  background:rgba(0,0,0,.22);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  padding:5px 13px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.25);
+  pointer-events:none;z-index:500;
+  transition:background 4s ease,color 4s ease;
+}
+
+/* Photo flash */
+#photo-flash{
+  position:fixed;inset:0;background:#fff;
+  opacity:0;pointer-events:none;z-index:1999;transition:opacity .06s;}
+/* Photo result overlay */
+#photo-overlay{
+  position:fixed;inset:0;z-index:1998;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .35s;}
+#photo-overlay.show{opacity:1;pointer-events:auto;}
+#photo-frame{
+  position:relative;background:#fff;border-radius:16px;
+  padding:16px 16px 54px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  transform:scale(.85) rotate(-2deg);transition:transform .4s cubic-bezier(.175,.885,.32,1.275);}
+#photo-overlay.show #photo-frame{transform:scale(1) rotate(-2deg);}
+#photo-canvas{display:block;border-radius:8px;max-width:88vw;max-height:55vh;}
+#photo-caption{
+  position:absolute;bottom:14px;left:0;right:0;text-align:center;
+  font-family:'Fredoka One',cursive;font-size:16px;
+  color:#555;letter-spacing:.5px;}
+#photo-close{
+  position:absolute;top:-14px;right:-14px;width:34px;height:34px;
+  background:var(--coral);color:#fff;border:none;border-radius:50%;
+  font-size:18px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(255,107,107,.45);
+  display:flex;align-items:center;justify-content:center;}
+
+/* ── STUDIO PANEL ── */
+#studio-panel{
+  position:fixed;bottom:-540px;left:50%;transform:translateX(-50%);
+  width:min(96vw,520px);max-height:70vh;
+  z-index:700;pointer-events:auto;
+  transition:bottom .38s cubic-bezier(.175,.885,.32,1.275);
+  background:linear-gradient(135deg,rgba(255,245,255,.98),rgba(245,250,255,.98));
+  border-radius:24px 24px 0 0;padding:14px 14px 16px;
+  display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 -8px 40px rgba(120,60,200,.22);}
+#studio-panel.open{bottom:72px;} /* sits above the bottom bar */
+
+/* ══════════════════════════════════
+   PROP LIFE ANIMATIONS — subtle & calm
+══════════════════════════════════ */
+.prop-float   {animation:lifeFloat 3.2s ease-in-out infinite alternate;}
+.prop-bounce  {animation:lifeBounce 2s ease-in-out infinite alternate;}
+.prop-spin    {animation:lifeSpin 6s linear infinite;}
+.prop-sway    {animation:lifeSway 2.8s ease-in-out infinite alternate;transform-origin:bottom center;}
+.prop-pulse   {animation:lifePulse 2.4s ease-in-out infinite alternate;}
+.prop-wobble  {animation:lifeWobble 2.2s ease-in-out infinite;}
+.prop-hop     {animation:lifeHop 2.6s ease-in-out infinite;}
+/* Global anim off */
+body.anims-off .prop-float,body.anims-off .prop-bounce,body.anims-off .prop-spin,
+body.anims-off .prop-sway,body.anims-off .prop-pulse,body.anims-off .prop-wobble,
+body.anims-off .prop-hop,body.anims-off .emoji-prop{animation-play-state:paused!important;}
+@keyframes lifeFloat  {from{transform:translateY(0) rotate(-1.5deg);}to{transform:translateY(-7px) rotate(1.5deg);}}
+@keyframes lifeBounce {from{transform:translateY(0);}to{transform:translateY(-5px);}}
+@keyframes lifeSpin   {from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes lifeSway   {from{transform:rotate(-5deg);}to{transform:rotate(5deg);}}
+@keyframes lifePulse  {from{transform:scale(1);}to{transform:scale(1.07);}}
+@keyframes lifeWobble {0%,100%{transform:rotate(0deg);}25%{transform:rotate(-5deg);}75%{transform:rotate(5deg);}}
+@keyframes lifeHop    {0%,100%{transform:translateY(0);}45%{transform:translateY(-10px);}55%{transform:translateY(-10px);}}
+
+/* ══════════════════════════════════
+   MOOD METER
+══════════════════════════════════ */
+#mood-card{min-width:160px;text-align:center;background:linear-gradient(135deg,#fff0f9,#f0f9ff);}
+#mood-bar-wrap{width:120px;height:8px;background:rgba(0,0,0,.08);border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px;}
+#mood-bar-fill{height:100%;border-radius:5px;transition:width .4s ease,background .4s ease;background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcb77);}
+#mood-emoji{font-size:17px;vertical-align:middle;}
+
+/* ── START SCREEN ── */
+#start-overlay{position:fixed;inset:0;z-index:2000;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:linear-gradient(160deg,#c5e6ff 0%,#d2f0df 35%,#fff0c5 65%,#ffd0e6 100%);overflow:hidden;}
+.s-blob{position:absolute;border-radius:50%;pointer-events:none;filter:blur(52px);opacity:.5;animation:blobF ease-in-out infinite alternate;}
+.s-blob.b1{width:380px;height:380px;background:#a5d6ff;top:-80px;left:-80px;animation-duration:7s;}
+.s-blob.b2{width:300px;height:300px;background:#ffd4a5;bottom:-60px;right:-60px;animation-duration:9s;}
+.s-blob.b3{width:250px;height:250px;background:#d4a5ff;top:30%;left:60%;animation-duration:6s;}
+@keyframes blobF{from{transform:translate(0,0) scale(1);}to{transform:translate(17px,11px) scale(1.09);}}
+.s-title{font-family:'Fredoka One',cursive;font-size:clamp(32px,7vw,86px);color:var(--dark);
+  text-shadow:4px 4px 0 rgba(255,255,255,.82),0 8px 24px rgba(77,150,255,.2);
+  letter-spacing:2px;text-align:center;line-height:1.1;margin-bottom:8px;animation:titleW 3s ease-in-out infinite;}
+@keyframes titleW{0%,100%{transform:rotate(-1deg) translateY(0);}50%{transform:rotate(1deg) translateY(-5px);}}
+.s-title span{color:var(--coral);display:inline-block;animation:lBounce 1.8s ease-in-out infinite;}
+.s-title span:nth-child(2){color:var(--blue);animation-delay:.1s;}
+.s-title span:nth-child(3){color:var(--mint);animation-delay:.2s;}
+.s-title span:nth-child(4){color:var(--yellow);animation-delay:.3s;}
+@keyframes lBounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-8px);}}
+.s-sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;color:rgba(45,45,58,.52);letter-spacing:3px;text-transform:uppercase;margin-bottom:42px;}
+.s-btn{font-family:'Fredoka One',cursive;font-size:22px;letter-spacing:1px;padding:17px 62px;border:none;border-radius:999px;cursor:pointer;background:linear-gradient(135deg,var(--coral),#ff4757);color:#fff;box-shadow:0 8px 0 rgba(200,50,50,.34),0 12px 30px rgba(255,107,107,.42);transition:all .14s;position:relative;overflow:hidden;}
+.s-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:44%;background:linear-gradient(to bottom,rgba(255,255,255,.28),transparent);border-radius:999px;}
+.s-btn:hover{transform:translateY(-4px) scale(1.04);}.s-btn:active{transform:translateY(4px) scale(.97);}
+.s-copy{position:absolute;bottom:20px;font-size:11px;color:rgba(45,45,58,.28);font-weight:700;letter-spacing:1px;}
+.s-emoji{position:absolute;font-size:clamp(22px,3.8vw,42px);animation:eB ease-in-out infinite alternate;filter:drop-shadow(0 4px 8px rgba(0,0,0,.14));}
+@keyframes eB{from{transform:translateY(0) rotate(-8deg);}to{transform:translateY(-15px) rotate(8deg);}}
+
+/* ── STUDIO INNER CSS ── */
+.studio-header{display:flex;align-items:center;justify-content:space-between;padding:0 4px;}
+.studio-header span{font-family:'Fredoka One',cursive;font-size:17px;
+  background:linear-gradient(135deg,#c77dff,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.studio-close{background:rgba(0,0,0,.07);border:none;border-radius:50%;width:28px;height:28px;
+  font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .14s;}
+.studio-close:hover{transform:scale(1.15) rotate(90deg);}
+
+.studio-size-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);
+  border-radius:12px;padding:8px 14px;}
+.studio-size-row span:first-child{font-size:16px;}
+#studio-size{flex:1;accent-color:#c77dff;cursor:pointer;}
+#studio-size-val{font-family:'Fredoka One',cursive;font-size:13px;color:#c77dff;min-width:38px;}
+
+.studio-tabs{display:flex;gap:6px;}
+.studio-tab{font-family:'Fredoka One',cursive;font-size:12px;padding:5px 14px;border:none;
+  border-radius:999px;cursor:pointer;transition:all .14s;background:rgba(0,0,0,.07);color:#555;}
+.studio-tab.active{background:linear-gradient(135deg,#c77dff,#4d96ff);color:#fff;
+  box-shadow:0 3px 10px rgba(199,125,255,.35);}
+
+#studio-objects{display:flex;flex-wrap:wrap;gap:8px;overflow-y:auto;max-height:300px;
+  padding:6px 2px;scrollbar-width:thin;scrollbar-color:rgba(199,125,255,.3) transparent;}
+#studio-objects::-webkit-scrollbar{width:5px;}
+#studio-objects::-webkit-scrollbar-thumb{background:rgba(199,125,255,.3);border-radius:5px;}
+
+.studio-item{
+  width:60px;height:60px;border-radius:14px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.75);border:2px solid rgba(255,255,255,.9);
+  box-shadow:0 3px 10px rgba(0,0,0,.09);
+  transition:transform .17s cubic-bezier(.175,.885,.32,1.275),box-shadow .17s;
+  gap:2px;user-select:none;-webkit-tap-highlight-color:transparent;}
+.studio-item:hover{transform:scale(1.18) rotate(4deg);box-shadow:0 6px 20px rgba(199,125,255,.3);}
+.studio-item:active{transform:scale(.9);}
+.studio-item .si-emoji{font-size:26px;line-height:1;}
+.studio-item .si-name{font-family:'Fredoka One',cursive;font-size:9px;color:#777;line-height:1;}
+
+/* Emoji objects placed on canvas */
+.emoji-prop{
+  position:absolute;cursor:move;z-index:25;touch-action:none;
+  user-select:none;-webkit-user-select:none;pointer-events:auto;
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;transition:filter .2s;}
+.emoji-prop.selected{outline:3px dashed var(--coral);outline-offset:6px;border-radius:8px;}
+
+/* ══════════════════════════════════
+   BUTTERFLY MINI-GAME
+══════════════════════════════════ */
+.butterfly{position:fixed;pointer-events:auto;z-index:70;font-size:28px;cursor:pointer;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.18));
+  animation:bflyWing .22s ease-in-out infinite alternate;
+  transition:filter .1s;-webkit-tap-highlight-color:transparent;}
+.butterfly:hover{filter:drop-shadow(0 3px 14px rgba(255,180,50,.7)) drop-shadow(0 0 20px rgba(255,220,100,.5));}
+@keyframes bflyWing{from{transform:scaleX(1) rotate(-5deg);}to{transform:scaleX(.6) rotate(5deg);}}
+
+/* Got-it popup */
+.gotit-pop{position:fixed;pointer-events:none;z-index:400;
+  font-family:'Fredoka One',cursive;font-size:22px;color:#ffd93d;
+  -webkit-text-stroke:2px #c4900a;paint-order:stroke fill;
+  animation:gotitUp .75s ease-out forwards;white-space:nowrap;}
+@keyframes gotitUp{0%{transform:scale(.4);opacity:1;}40%{transform:scale(1.2);opacity:1;}100%{transform:translateY(-70px) scale(.6);opacity:0;}}
+
+/* MOOD ECSTATIC rainbow */
+@keyframes rainbowShift{0%{filter:hue-rotate(0deg);}100%{filter:hue-rotate(360deg);}}
+#pet-img.ecstatic{animation:petBob 1.5s ease-in-out infinite,rainbowShift 1.2s linear infinite;}
+#pet-img.grumpy{filter:drop-shadow(0 28px 38px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(255,80,80,.7)) sepia(.4) hue-rotate(-20deg)!important;}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start-overlay">
+  <div class="s-blob b1"></div><div class="s-blob b2"></div><div class="s-blob b3"></div>
+  <div class="s-emoji" style="top:8%;left:8%;animation-duration:2.1s;">🎉</div>
+  <div class="s-emoji" style="top:10%;right:10%;animation-duration:2.6s;animation-delay:.4s;">⭐</div>
+  <div class="s-emoji" style="bottom:18%;left:12%;animation-duration:1.9s;animation-delay:.8s;">🎈</div>
+  <div class="s-emoji" style="bottom:20%;right:8%;animation-duration:2.3s;animation-delay:.2s;">✨</div>
+  <div class="s-emoji" style="top:40%;left:4%;animation-duration:2.8s;animation-delay:.6s;">🌟</div>
+  <div class="s-emoji" style="top:38%;right:5%;animation-duration:2.2s;animation-delay:1s;">💫</div>
+  <div class="s-title"><span>P</span>ixel<br><span>M</span><span>a</span><span>s</span><span>t</span>erpiece!</div>
+  <div class="s-sub">Ultimate Edition</div>
+  <button class="s-btn" onclick="startGame()">Let's Go! 🎮</button>
+  <div class="s-copy">© 2025 Masterpiece World</div>
+</div>
+
+<!-- ENV -->
+<div id="bg-layer"></div>
+<div id="sky-wash"></div>
+<div id="top-light"></div>
+<div id="clouds">
+  <div class="cloud c1" style="left:-260px;"></div>
+  <div class="cloud c2" style="left:-185px;"></div>
+  <div class="cloud c3" style="left:-330px;"></div>
+  <div class="cloud c4" style="left:-155px;"></div>
+</div>
+<div id="dots"></div>
+<div id="vignette"></div>
+<div id="hit-flash"></div>
+<div id="lightning-flash"></div>
+<canvas id="star-canvas"></canvas>
+<canvas id="weather-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+<canvas id="trail-canvas"></canvas>
+
+<!-- GROUND -->
+<div id="ground">
+  <div id="grass-strip"></div>
+  <div id="ground-shine"></div>
+  <div id="platform"></div>
+</div>
+
+<!-- TOP UI -->
+<div id="top-ui">
+  <div class="stat-row">
+    <div class="bubble stat-card" id="combo-card">Combo <span class="cval" id="combo-val">×0</span></div>
+    <div class="bubble stat-card" id="mic-card">🎤 <span id="mic-text">Ready!</span></div>
+    <div class="bubble stat-card" id="mood-card"><span id="mood-emoji">😊</span><div id="mood-bar-wrap"><div id="mood-bar-fill" style="width:55%"></div></div></div>
+  </div>
+  <div class="bubble" id="music-player">
+    <div class="eq" id="eq">
+      <div class="eq-b off"></div><div class="eq-b off"></div>
+      <div class="eq-b off"></div><div class="eq-b off"></div>
+    </div>
+    <div style="flex-grow:1;overflow:hidden;">
+      <div id="track-name">Pick a song! 🎵</div>
+      <div id="prog-bar"><div id="prog-fill"></div></div>
+    </div>
+    <button class="pbtn" onclick="prevTrack()">⏮</button>
+    <button class="pbtn" id="play-toggle" onclick="toggleMusic()">▶️</button>
+    <button class="pbtn" onclick="nextTrack()">⏭</button>
+  </div>
+</div>
+
+<!-- TIME BADGE -->
+<div id="time-badge">☀️ Day</div>
+
+<!-- PROP ACTIONS -->
+<div class="bubble" id="prop-actions">
+  <button class="act-btn dog" onclick="attachPropToDog()">🐾 On Dog</button>
+  <button class="act-btn anim" onclick="toggleSelectedAnim()">✨ Anim</button>
+  <button class="act-btn del" onclick="deleteActiveProp()">🗑 Remove</button>
+  <button class="act-btn ok"  onclick="closeAllControls()">✓ Done</button>
+</div>
+
+<!-- SIDE MENUS -->
+<div class="side-menu left-menu  bubble" id="bg-menu"><div class="menu-lbl">🌈 Scene</div></div>
+<div class="side-menu right-menu bubble" id="obj-menu"><div class="menu-lbl">🎁 Items</div></div>
+
+<!-- BOTTOM BAR (all action buttons in one row) -->
+<div id="bottom-bar">
+  <button id="studio-btn" class="round-btn" title="Creative Studio" onclick="toggleStudio()">🎨</button>
+  <button id="anim-btn"   class="round-btn" title="Toggle animations" onclick="toggleAnims()">✨</button>
+  <button id="treat-btn" onclick="giveTreat()">🦴 Treat</button>
+  <button id="weather-btn" class="round-btn" title="Change weather" onclick="cycleWeather()">☀️</button>
+  <button id="photo-btn"  class="round-btn" title="Take photo" onclick="takePhoto()">📸</button>
+</div>
+
+<!-- CREATIVE STUDIO PANEL -->
+<div id="studio-panel" class="bubble">
+  <div class="studio-header">
+    <span>✨ Creative Studio</span>
+    <button class="studio-close" onclick="toggleStudio()">✕</button>
+  </div>
+  <div class="studio-size-row">
+    <span>📏</span>
+    <input type="range" id="studio-size" min="40" max="220" value="80" oninput="document.getElementById('studio-size-val').textContent=this.value+'px'">
+    <span id="studio-size-val">80px</span>
+  </div>
+  <div class="studio-tabs">
+    <button class="studio-tab active" onclick="switchTab(this,'fun')">🎉 Fun</button>
+    <button class="studio-tab" onclick="switchTab(this,'nature')">🌿 Nature</button>
+    <button class="studio-tab" onclick="switchTab(this,'food')">🍕 Food</button>
+    <button class="studio-tab" onclick="switchTab(this,'magic')">🔮 Magic</button>
+  </div>
+  <div id="studio-objects"></div>
+</div>
+
+<!-- BALL -->
+<div id="ball"></div>
+
+<!-- PETTING INDICATOR -->
+<div id="pet-indicator">🐾 purring...</div>
+
+<!-- STATUS BANNER -->
+<div id="status-banner"></div>
+
+<!-- PHOTO OVERLAY -->
+<div id="photo-overlay">
+  <div id="photo-frame">
+    <canvas id="photo-canvas"></canvas>
+    <div id="photo-caption">🐾 Buddy & Me</div>
+    <button id="photo-close" onclick="closePhoto()">✕</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-content">
+  <div id="shadow"></div>
+  <div id="pet-container">
+    <div id="dog-name">🐾 Buddy</div>
+    <div id="pet-aura"></div>
+    <div id="combo-fire"></div>
+    <div id="pet-bob-layer">
+    <img id="pet-img"
+      src="https://i.postimg.cc/nVqXMsmf/Gemini-Generated-Image-n2hxxun2hxxun2hx.png"
+      alt="pet">
+    </div>
+    <!-- speech bubble lives inside container so it follows the dog -->
+    <div id="speech-bubble"></div>
+    <div id="head-hit"  class="hitbox"></div>
+    <div id="hand-hit"  class="hitbox"></div>
+    <div id="belly-hit" class="hitbox"></div>
+    <div id="leg-hit"   class="hitbox"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+const bgs=[
+  'https://i.postimg.cc/0QNmR9Qn/200w.gif','https://i.postimg.cc/d06dxhqm/200w-(1).gif',
+  'https://i.postimg.cc/MTGR2zHJ/2huh.gif','https://i.postimg.cc/B6vD9J6N/398I.gif',
+  'https://i.postimg.cc/B6wFJRLk/d3cee895231357-5f32dd8106945.gif',
+  'https://i.postimg.cc/N0DTzKgT/fbbc2c11cd08167efbb80c6b31fd2c67.gif',
+  'https://i.postimg.cc/rmpWXqmx/fe2d69dd37645808c324bc7ae242abcf.gif',
+  'https://i.postimg.cc/hGsx5XSL/giphy.gif',
+  'https://i.postimg.cc/mDrMfTDN/tumblr-mmxhsles-BY1srot8so1-500.gif',
+  'https://i.postimg.cc/NMkKMMJ0/2825704.gif',
+  'https://i.postimg.cc/3RFkRRSD/R.gif','https://i.postimg.cc/4dQYddLB/R-(1).gif'
+];
+const objs=[
+  'https://i.postimg.cc/s2s7mYCk/image.png','https://i.postimg.cc/s2s7mYRF/image-(1).png',
+  'https://i.postimg.cc/k5qKsQPs/image-(10).png','https://i.postimg.cc/zf8K7CY6/image-(2).png',
+  'https://i.postimg.cc/GpdGKFnf/image-(3).png','https://i.postimg.cc/QMh1mQZY/image-(4).png',
+  'https://i.postimg.cc/1zswBG1v/image-(5).png','https://i.postimg.cc/jjtPcHYZ/image-(6).png',
+  'https://i.postimg.cc/fRxYYHpp/image-(7).png','https://i.postimg.cc/t4hFFrwf/image-(8).png',
+  'https://i.postimg.cc/0NPDnY1f/image-(9).png',
+  'https://i.postimg.cc/Zq4pH8hz/Pngtree-hat-pixel-icon-free-button-4490316.png',
+  'https://i.postimg.cc/pdRzCftW/Pngtree-santa-hat-pixel-icon-8875836.png',
+  'https://i.postimg.cc/QtM5GjCG/pngwing-com-(1).png','https://i.postimg.cc/ZqH3MWTB/pngwing-com-(12).png',
+  'https://i.postimg.cc/wB2JG161/pngwing-com-(13).png','https://i.postimg.cc/KYfLH1ZY/pngwing-com-(14).png',
+  'https://i.postimg.cc/Dz6sMS2w/pngwing-com-(15).png','https://i.postimg.cc/nL27PXHr/pngwing-com-(16).png',
+  'https://i.postimg.cc/VNgMVJYS/pngwing-com-(17).png','https://i.postimg.cc/nL27PXHp/pngwing-com-(18).png',
+  'https://i.postimg.cc/MG5RFnWz/pngwing-com-(19).png','https://i.postimg.cc/C1KDTw5y/pngwing-com-(2).png',
+  'https://i.postimg.cc/CK7DQRFV/pngwing-com-(20).png','https://i.postimg.cc/CKSk7GV5/pngwing-com-(21).png',
+  'https://i.postimg.cc/25rhGQfC/pngwing-com-(22).png','https://i.postimg.cc/VNgMVJYw/pngwing-com-(23).png',
+  'https://i.postimg.cc/GpdGKF1R/pngwing-com-(24).png','https://i.postimg.cc/B6vD9J6r/pngwing-com-(3).png',
+  'https://i.postimg.cc/hjGxWKjw/pngwing-com-(4).png','https://i.postimg.cc/gJ0RFGJB/pngwing-com-(5).png',
+  'https://i.postimg.cc/265vRC6M/pngwing-com-(6).png','https://i.postimg.cc/4d3tkXdL/pngwing-com-(7).png',
+  'https://i.postimg.cc/vmh9N4QV/pngwing-com-(8).png','https://i.postimg.cc/nL27PXH9/pngwing-com-(9).png',
+  'https://i.postimg.cc/7Lw093y6/vecteezy-a-retro-styled-pixel-art-illustration-of-a-purple-and-blue-49379204.png'
+];
+
+const IMG={
+  idle:'https://i.postimg.cc/nVqXMsmf/Gemini-Generated-Image-n2hxxun2hxxun2hx.png',
+  head:['https://i.postimg.cc/RCwWq3tZ/Gemini-Generated-Image-wregpmwregpmwreg.png'],
+  hand:['https://i.postimg.cc/h4VXhJdb/Gemini-Generated-Image-8q2958q2958q2958.png'],
+  belly:[
+    'https://i.postimg.cc/rsGsHbTr/Gemini-Generated-Image-2anrg42anrg42anr.png',
+    'https://i.postimg.cc/9XyDz47S/Gemini-Generated-Image-bq2acxbq2acxbq2a.png',
+    'https://i.postimg.cc/wxD13tNz/Gemini-Generated-Image-n6dpjan6dpjan6dp.png'
+  ],
+  leg:[
+    'https://i.postimg.cc/2jn13qZ0/Gemini-Generated-Image-arz4alarz4alarz4-(1).png',
+    'https://i.postimg.cc/FF0Y1fSr/Gemini-Generated-Image-u2ux7cu2ux7cu2ux-(1).png'
+  ],
+  talk:[
+    'https://i.postimg.cc/mk3knq4F/Gemini-Generated-Image-2cez2m2cez2m2cez.png',
+    'https://i.postimg.cc/Df1SmWXp/Gemini-Generated-Image-axarn8axarn8axar.png'
+  ],
+  pet:[
+    'https://i.postimg.cc/WzmzyKVq/Gemini-Generated-Image-8a77y48a77y48a77.png',
+    'https://i.postimg.cc/RCwWq3Hd/Gemini-Generated-Image-am61bqam61bqam61.png',
+    'https://i.postimg.cc/c1fv6KnV/Gemini-Generated-Image-hi9dwphi9dwphi9d.png',
+    'https://i.postimg.cc/zDTy3Lhm/Gemini-Generated-Image-k7hq14k7hq14k7hq.png',
+    'https://i.postimg.cc/QNcFVB7G/Gemini-Generated-Image-mwlbakmwlbakmwlb.png',
+    'https://i.postimg.cc/zDTy3LhJ/Gemini-Generated-Image-syxil6syxil6syxi.png'
+  ]
+};
+
+const HIT_WORDS=['BONK! 💥','POW! 👊','OOF! 😵','ZAP! ⚡','BOOP! 🤜','WHAM! 💢','YOINK! 🌀'];
+const MILESTONES={5:'NICE! 🔥',10:'AMAZING! 🌟',15:'ON FIRE! 💥',20:'LEGENDARY! 👑'};
+const COLORS=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#c77dff','#ff9f43','#48dbfb'];
+const HEARTS=['❤️','💕','💖','💗','💝','✨','🌸','💓'];
+
+/* ════════════════════════════════════════
+   AUDIO — preloaded pool
+════════════════════════════════════════ */
+const SFX={
+  'Bark after 10 hit':'Bark after 10 hit.mp3','Hello':'Hello.mp3',
+  'laugh':'laugh.mp3','laugh2':'laugh2.mp3',
+  'No':'No.mp3','No2':'No2.mp3','No3':'No3.mp3',
+  'Ouch':'Ouch.mp3','Ouch2':'Ouch2.mp3','Ouch3':'Ouch3.mp3',
+  'Ouch4':'Ouch4.wav','Ouch5':'Ouch5.wav','Ouch6':'Ouch6.mp3',
+  'What':'What.mp3','Yes':'Yes.mp3','Yes2':'Yes2.mp3','Yes3':'Yes3.mp3'
+};
+const pool={};
+Object.entries(SFX).forEach(([k,f])=>{
+  pool[k]=[new Audio(f),new Audio(f),new Audio(f)];
+  pool[k].forEach(a=>{a.load();a.volume=1;});pool[k]._i=0;
+});
+const purrAudio=new Audio('Purring.mp3');
+purrAudio.loop=true;purrAudio.volume=.72;
+function sfx(name){
+  try{const p=pool[name];if(!p)return;const a=p[p._i%p.length];p._i++;a.currentTime=0;a.play().catch(()=>{});}catch(e){}
+}
+
+/* ════════════════════════════════════════
+   STAR CANVAS
+════════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('star-canvas'),cx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;
+  const S=Array.from({length:38},mk);
+  function mk(){return{x:Math.random()*cv.width,y:Math.random()*cv.height*.72,
+    sz:Math.random()*4+2,life:Math.random(),sp:Math.random()*.008+.003,
+    c:COLORS[Math.random()*COLORS.length|0]};}
+  function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    S.forEach((s,i)=>{
+      s.life+=s.sp;if(s.life>1){S[i]=mk();return;}
+      const op=Math.sin(s.life*Math.PI)*.55;
+      cx.save();cx.globalAlpha=op;cx.fillStyle=s.c;cx.shadowBlur=10;cx.shadowColor=s.c;
+      cx.beginPath();
+      for(let j=0;j<8;j++){const a=j/8*Math.PI*2,r=j%2?s.sz*.4:s.sz;
+        j?cx.lineTo(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r):cx.moveTo(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r);}
+      cx.closePath();cx.fill();cx.restore();
+    });requestAnimationFrame(draw);
+  }
+  draw();
+  addEventListener('resize',()=>{cv.width=innerWidth;cv.height=innerHeight;});
+})();
+
+/* ════════════════════════════════════════
+   MUSIC
+════════════════════════════════════════ */
+const playlist=[
+  {name:'Fake Plastic Trees 🎵',file:'Fake plastic trees.mp3'},
+  {name:'Let Down 🎶',file:'Let down.mp3'},
+  {name:'One 🎼',file:'One.mp3'},
+  {name:'Till the End 🎤',file:'Till the end.mp3'}
+];
+let curT=0;
+const bgm=new Audio(),eqBs=document.querySelectorAll('.eq-b');
+function loadT(i){curT=i;bgm.src=playlist[i].file;document.getElementById('track-name').textContent=playlist[i].name;}
+function setPlay(on){document.getElementById('play-toggle').textContent=on?'⏸':'▶️';eqBs.forEach(b=>b.classList.toggle('off',!on));}
+function toggleMusic(){bgm.paused?(bgm.play().catch(()=>{}),setPlay(true)):(bgm.pause(),setPlay(false));}
+function nextTrack(){curT=(curT+1)%playlist.length;loadT(curT);bgm.play().catch(()=>{});setPlay(true);}
+function prevTrack(){curT=(curT-1+playlist.length)%playlist.length;loadT(curT);bgm.play().catch(()=>{});setPlay(true);}
+bgm.ontimeupdate=()=>{document.getElementById('prog-fill').style.width=(bgm.currentTime/bgm.duration*100||0)+'%';};
+bgm.onended=nextTrack;loadT(0);
+
+/* ════════════════════════════════════════
+   MENUS
+════════════════════════════════════════ */
+bgs.forEach(u=>{
+  const img=new Image();img.src=u;img.className='menu-thumb';
+  img.onclick=()=>{const bl=document.getElementById('bg-layer');bl.style.opacity='0';
+    setTimeout(()=>{bl.style.backgroundImage=`url(${u})`;bl.style.opacity='1';},340);};
+  document.getElementById('bg-menu').appendChild(img);
+});
+objs.forEach(u=>{
+  const img=new Image();img.src=u;img.className='menu-thumb';
+  img.onclick=()=>createProp(u);
+  document.getElementById('obj-menu').appendChild(img);
+});
+
+/* ════════════════════════════════════════
+   PROPS — fully rewritten
+════════════════════════════════════════ */
+let activeProp=null,activeEmojiP=null,dragging=false,off={x:0,y:0};
+const LIFE_ANIMS_ALL=['prop-float','prop-bounce','prop-spin','prop-sway','prop-pulse','prop-wobble','prop-hop'];
+
+function createProp(u){
+  const p=document.createElement('img');p.src=u;p.className='prop';
+  p.style.cssText='width:110px;left:36%;top:44%;';
+  document.getElementById('game-content').appendChild(p);
+  // Give it a subtle life animation
+  p.classList.add(LIFE_ANIMS_ALL[Math.random()*LIFE_ANIMS_ALL.length|0]);
+  let iDist=0,iW=0;
+  p.onpointerdown=e=>{
+    e.preventDefault();e.stopPropagation();
+    selectProp(p);dragging=true;
+    off.x=e.clientX-p.offsetLeft;off.y=e.clientY-p.offsetTop;
+    p.setPointerCapture(e.pointerId);
+  };
+  p.onpointermove=e=>{
+    if(dragging&&activeProp===p){
+      p.style.left=(e.clientX-off.x)+'px';
+      p.style.top=(e.clientY-off.y)+'px';
+    }
+  };
+  p.onpointerup=e=>{
+    dragging=false;
+    // Auto-snap to dog if dropped over it
+    if(propOverDog(p))snapPropToDog(p);
+  };
+  p.ontouchstart=e=>{
+    if(e.touches.length===2){
+      iDist=Math.hypot(e.touches[0].pageX-e.touches[1].pageX,e.touches[0].pageY-e.touches[1].pageY);
+      iW=parseInt(p.style.width);
+    }
+  };
+  p.ontouchmove=e=>{
+    if(e.touches.length===2){
+      const d=Math.hypot(e.touches[0].pageX-e.touches[1].pageX,e.touches[0].pageY-e.touches[1].pageY);
+      p.style.width=Math.max(30,iW*(d/iDist))+'px';
+    }
+  };
+  p.onwheel=e=>{e.preventDefault();p.style.width=Math.max(30,parseInt(p.style.width)+(e.deltaY<0?14:-14))+'px';};
+}
+
+function propOverDog(p){
+  const pr=p.getBoundingClientRect();
+  const dr=petCont.getBoundingClientRect();
+  const ox=Math.max(0,Math.min(pr.right,dr.right)-Math.max(pr.left,dr.left));
+  const oy=Math.max(0,Math.min(pr.bottom,dr.bottom)-Math.max(pr.top,dr.top));
+  const overlap=ox*oy;
+  const propArea=(pr.right-pr.left)*(pr.bottom-pr.top);
+  return overlap/propArea>0.45; // 45% overlap = snap
+}
+
+function snapPropToDog(p){
+  // Convert absolute position to pet-container-relative
+  const dr=petCont.getBoundingClientRect();
+  const pr=p.getBoundingClientRect();
+  const relLeft=((pr.left-dr.left)/dr.width*100).toFixed(1)+'%';
+  const relTop =((pr.top -dr.top )/dr.height*100).toFixed(1)+'%';
+  const curW   =p.style.width||'110px';
+  // Move into bob layer
+  document.getElementById('pet-bob-layer').appendChild(p);
+  p.classList.add('on-dog');
+  p.style.cssText=`width:${curW};left:${relLeft};top:${relTop};`;
+  // Recalculate drag relative to container
+  p.onpointermove=e=>{
+    if(dragging&&activeProp===p){
+      const dr2=petCont.getBoundingClientRect();
+      const nx=((e.clientX-off.x-dr2.left)/dr2.width*100).toFixed(1)+'%';
+      const ny=((e.clientY-off.y-dr2.top )/dr2.height*100).toFixed(1)+'%';
+      p.style.left=nx;p.style.top=ny;
+    }
+  };
+  p.onpointerdown=e=>{
+    e.preventDefault();e.stopPropagation();
+    selectProp(p);dragging=true;
+    const dr2=petCont.getBoundingClientRect();
+    off.x=e.clientX-(parseFloat(p.style.left)/100*dr2.width+dr2.left);
+    off.y=e.clientY-(parseFloat(p.style.top)/100*dr2.height+dr2.top);
+    p.setPointerCapture(e.pointerId);
+  };
+  p.onpointerup=()=>dragging=false;
+  showBanner('🐾 Snapped to Dog!','#4d96ff');
+}
+
+function detachPropFromDog(p){
+  // Move back to game-content at world coords
+  const dr=petCont.getBoundingClientRect();
+  const pr=p.getBoundingClientRect();
+  const worldLeft=pr.left+'px';
+  const worldTop =pr.top+'px';
+  const curW=p.style.width||'110px';
+  document.getElementById('game-content').appendChild(p);
+  p.classList.remove('on-dog');
+  p.style.cssText=`width:${curW};left:${worldLeft};top:${worldTop};`;
+  // Restore world drag
+  p.onpointerdown=e=>{
+    e.preventDefault();e.stopPropagation();
+    selectProp(p);dragging=true;
+    off.x=e.clientX-p.offsetLeft;off.y=e.clientY-p.offsetTop;
+    p.setPointerCapture(e.pointerId);
+  };
+  p.onpointermove=e=>{
+    if(dragging&&activeProp===p){p.style.left=(e.clientX-off.x)+'px';p.style.top=(e.clientY-off.y)+'px';}
+  };
+  p.onpointerup=()=>dragging=false;
+}
+
+function selectProp(p){
+  if(activeProp&&activeProp!==p)activeProp.classList.remove('selected');
+  if(activeEmojiP&&activeEmojiP!==p)activeEmojiP.classList.remove('selected');
+  activeProp=p;activeEmojiP=null;
+  p.classList.add('selected');
+  document.getElementById('prop-actions').style.display='flex';
+  // Update "On Dog" button label
+  const dogBtn=document.querySelector('.act-btn.dog');
+  if(dogBtn)dogBtn.textContent=p.classList.contains('on-dog')?'🌍 Detach':'🐾 On Dog';
+}
+
+function attachPropToDog(){
+  const p=activeProp||activeEmojiP;
+  if(!p)return;
+  if(p.classList.contains('on-dog')){detachPropFromDog(p);showBanner('🌍 Detached!','#ffd93d');}
+  else if(p.classList.contains('prop')){snapPropToDog(p);}
+  else{
+    // Emoji prop attach
+    const dr=petCont.getBoundingClientRect();
+    const pr=p.getBoundingClientRect();
+    const relLeft=((pr.left-dr.left)/dr.width*100).toFixed(1)+'%';
+    const relTop=((pr.top-dr.top)/dr.height*100).toFixed(1)+'%';
+    document.getElementById('pet-bob-layer').appendChild(p);
+    p.classList.add('on-dog');
+    p.style.left=relLeft;p.style.top=relTop;
+    p.style.position='absolute';
+    showBanner('🐾 Snapped to Dog!','#4d96ff');
+  }
+  const dogBtn=document.querySelector('.act-btn.dog');
+  if(dogBtn)dogBtn.textContent=(activeProp||activeEmojiP)?.classList.contains('on-dog')?'🌍 Detach':'🐾 On Dog';
+}
+
+function toggleSelectedAnim(){
+  const p=activeProp||activeEmojiP;
+  if(!p)return;
+  const hasAnim=LIFE_ANIMS_ALL.some(a=>p.classList.contains(a));
+  if(hasAnim){
+    LIFE_ANIMS_ALL.forEach(a=>p.classList.remove(a));
+    p.dataset.savedAnim='removed';
+  } else {
+    const anim=LIFE_ANIMS_ALL[Math.random()*LIFE_ANIMS_ALL.length|0];
+    p.classList.add(anim);
+  }
+}
+
+function deleteActiveProp(){
+  if(activeProp){activeProp.remove();activeProp=null;}
+  if(activeEmojiP){activeEmojiP.remove();activeEmojiP=null;}
+  closeAllControls();
+}
+
+function closeAllControls(){
+  if(activeProp)activeProp.classList.remove('selected');
+  if(activeEmojiP)activeEmojiP.classList.remove('selected');
+  activeProp=null;activeEmojiP=null;
+  document.getElementById('prop-actions').style.display='none';
+}
+
+// Keep old names working for anything that calls them
+function deleteProp(){deleteActiveProp();}
+function closeControls(){closeAllControls();}
+
+/* ════════════════════════════════════════
+   REFS & STATE
+════════════════════════════════════════ */
+const petImg =document.getElementById('pet-img');
+const petCont=document.getElementById('pet-container');
+const petAura=document.getElementById('pet-aura');
+const shadow =document.getElementById('shadow');
+const gc     =document.getElementById('game-content');
+
+let state='idle';
+let hitCount=0;
+let recoveryTimer=null;
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+function setImg(src){if(petImg.src!==src)petImg.src=src;}
+function setGlow(cls){petImg.classList.remove('glow-pet','glow-sleep');if(cls)petImg.classList.add(cls);}
+function resetFilter(){petImg.classList.remove('glow-pet','glow-sleep');petImg.style.filter='';}
+
+function showWord(x,y,txt,big){
+  const el=document.createElement('div');
+  el.className='hit-word'+(big?' mega':'');
+  el.style.cssText=`left:${x-62}px;top:${y-32}px;color:${COLORS[Math.random()*COLORS.length|0]};`;
+  el.textContent=txt;document.body.appendChild(el);setTimeout(()=>el.remove(),900);
+}
+function showBanner(txt,col='#fff'){
+  const b=document.getElementById('status-banner');
+  b.textContent=txt;b.style.color=col;
+  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),2100);
+}
+function ripple(x,y,col){
+  const el=document.createElement('div');el.className='hit-ripple';
+  el.style.cssText=`left:${x}px;top:${y}px;width:80px;height:80px;background:radial-gradient(circle,${col}55 0%,transparent 70%);`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),520);
+}
+function confetti(x,y){
+  const sh=['■','●','▲','★','♦'];
+  for(let i=0;i<14;i++){
+    const el=document.createElement('div');
+    const a=(i/14)*Math.PI*2,d=44+Math.random()*68;
+    const c=COLORS[Math.random()*COLORS.length|0];
+    el.style.cssText=`position:fixed;left:${x}px;top:${y}px;font-size:${9+Math.random()*8}px;color:${c};pointer-events:none;z-index:350;transition:transform .52s cubic-bezier(.17,.67,.35,1),opacity .52s ease;`;
+    el.textContent=sh[Math.random()*sh.length|0];document.body.appendChild(el);
+    requestAnimationFrame(()=>{el.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-26}px) rotate(${Math.random()*360}deg)`;el.style.opacity='0';});
+    setTimeout(()=>el.remove(),560);
+  }
+}
+function spawnHeart(x,y){
+  const el=document.createElement('div');el.className='pet-heart';
+  el.style.cssText=`left:${x-12}px;top:${y-14}px;font-size:${18+Math.random()*13}px;`;
+  el.textContent=HEARTS[Math.random()*HEARTS.length|0];
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1350);
+}
+
+/* ════════════════════════════════════════
+   PARTICLE CANVAS
+════════════════════════════════════════ */
+const pCv=document.getElementById('particle-canvas'),pCtx=pCv.getContext('2d');
+pCv.width=innerWidth;pCv.height=innerHeight;let parts=[];
+function spawnParticle(x,y){
+  const a=Math.random()*Math.PI*2,sp=Math.random()*13+4;
+  parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-Math.random()*5.5,
+    life:1,decay:.024+Math.random()*.016,sz:Math.random()*7+2.5,
+    c:COLORS[Math.random()*COLORS.length|0],sh:['circle','rect','tri'][Math.random()*3|0],
+    rot:Math.random()*Math.PI*2,rv:(Math.random()-.5)*.24,g:.3+Math.random()*.2});
+}
+function animP(){
+  pCtx.clearRect(0,0,pCv.width,pCv.height);parts=parts.filter(p=>p.life>0);
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.968;p.life-=p.decay;p.rot+=p.rv;
+    pCtx.save();pCtx.globalAlpha=p.life;pCtx.fillStyle=p.c;pCtx.shadowBlur=7;pCtx.shadowColor=p.c;
+    pCtx.translate(p.x,p.y);pCtx.rotate(p.rot);
+    if(p.sh==='circle'){pCtx.beginPath();pCtx.arc(0,0,p.sz*.7,0,Math.PI*2);pCtx.fill();}
+    else if(p.sh==='rect'){pCtx.fillRect(-p.sz*.55,-p.sz*.38,p.sz*1.1,p.sz*.76);}
+    else{pCtx.beginPath();pCtx.moveTo(0,-p.sz);pCtx.lineTo(p.sz*.78,p.sz*.58);pCtx.lineTo(-p.sz*.78,p.sz*.58);pCtx.closePath();pCtx.fill();}
+    pCtx.restore();
+  });requestAnimationFrame(animP);
+}
+animP();
+addEventListener('resize',()=>{pCv.width=innerWidth;pCv.height=innerHeight;});
+
+/* ════════════════════════════════════════
+   HIT ENGINE
+════════════════════════════════════════ */
+function hit(imgPool,x,y,type){
+  if(state==='petting'||state==='talking')return;
+  if(state==='sleeping')wakeUp();
+  state='hit';hitCount++;
+  clearTimeout(recoveryTimer);resetSleepTimer();
+
+  const cc=document.getElementById('combo-card');
+  document.getElementById('combo-val').textContent='×'+hitCount;
+  cc.classList.remove('pop');void cc.offsetWidth;cc.classList.add('pop');
+
+  const fl=document.getElementById('hit-flash');
+  fl.style.opacity='.14';setTimeout(()=>fl.style.opacity='0',80);
+  ripple(x,y,COLORS[Math.random()*COLORS.length|0]);
+  sfx(['Ouch','Ouch2','Ouch3','Ouch4','Ouch5','Ouch6'][Math.random()*6|0]);
+  setImg(imgPool[Math.random()*imgPool.length|0]);
+  shadow.style.width='75px';resetFilter();
+
+  petCont.style.transition='none';
+  if(type==='head')       petCont.style.transform='scale(1.13) rotate(11deg)';
+  else if(type==='belly') {petCont.style.transform='scale(0.80,1.26)';gc.classList.add('screen-shake');}
+  else if(type==='leg')   petCont.style.transform='translateY(-58px) rotate(-7deg)';
+  else                    petCont.style.transform='translateX(-34px) rotate(-11deg)';
+
+  showWord(x,y,HIT_WORDS[Math.random()*HIT_WORDS.length|0]);
+  if(MILESTONES[hitCount])setTimeout(()=>showWord(innerWidth/2,innerHeight/2-80,MILESTONES[hitCount],true),140);
+  confetti(x,y);for(let i=0;i<24;i++)spawnParticle(x,y);
+
+  // Combo fire at 10+
+  updateComboFire();
+
+  if(hitCount>=10){setTimeout(()=>sfx('Bark after 10 hit'),400);hitCount=0;}
+
+  recoveryTimer=setTimeout(()=>{
+    petCont.style.transition='transform .2s cubic-bezier(.175,.885,.32,1.275)';
+    petCont.style.transform='';shadow.style.width='270px';
+    gc.classList.remove('screen-shake');setImg(IMG.idle);resetFilter();state='idle';
+  },440);
+}
+
+document.getElementById('head-hit').onpointerdown =e=>{e.stopPropagation();hit(IMG.head, e.clientX,e.clientY,'head');};
+document.getElementById('hand-hit').onpointerdown =e=>{e.stopPropagation();hit(IMG.hand, e.clientX,e.clientY,'hand');};
+document.getElementById('belly-hit').onpointerdown=e=>{e.stopPropagation();hit(IMG.belly,e.clientX,e.clientY,'belly');};
+document.getElementById('leg-hit').onpointerdown  =e=>{e.stopPropagation();hit(IMG.leg,  e.clientX,e.clientY,'leg');};
+
+/* ════════════════════════════════════════
+   SLEEP
+════════════════════════════════════════ */
+let sleepTimer=null,zzzInterval=null;
+function resetSleepTimer(){clearTimeout(sleepTimer);sleepTimer=setTimeout(fallAsleep,24000);}
+function fallAsleep(){
+  if(state!=='idle')return;state='sleeping';
+  setGlow('glow-sleep');showBanner('💤 zzz... 💤','#9db4f8');
+  spawnZzz();zzzInterval=setInterval(spawnZzz,1900);
+}
+function wakeUp(){
+  if(state!=='sleeping')return;state='idle';
+  clearInterval(zzzInterval);clearTimeout(sleepTimer);
+  resetFilter();setImg(IMG.idle);
+  showBanner('👀 I\'m awake!','#ffd93d');resetSleepTimer();
+}
+function spawnZzz(){
+  const r=petCont.getBoundingClientRect();
+  const el=document.createElement('div');el.className='zzz';
+  el.style.cssText=`left:${r.left+r.width*.62+Math.random()*34}px;top:${r.top+r.height*.17}px;font-size:${18+Math.random()*13}px;`;
+  el.textContent=['z','zz','zzz'][Math.random()*3|0];
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2600);
+}
+resetSleepTimer();
+
+/* ════════════════════════════════════════
+   PETTING
+════════════════════════════════════════ */
+let pDown=false,pLast=null,pDist=0;
+let purrOn=false,pIndTimer=null;
+const pInd=document.getElementById('pet-indicator');
+function getXY(e){
+  if(e.touches&&e.touches.length)return{x:e.touches[0].clientX,y:e.touches[0].clientY};
+  if(e.changedTouches&&e.changedTouches.length)return{x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY};
+  return{x:e.clientX,y:e.clientY};
+}
+function overPet(x,y){const r=petCont.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
+function startPet(){
+  if(purrOn)return;
+  if(state==='sleeping')wakeUp();if(state==='hit')return;
+  state='petting';purrOn=true;
+  setImg(IMG.pet[Math.random()*IMG.pet.length|0]);
+  setGlow('glow-pet');petAura.classList.add('on');
+  purrAudio.currentTime=0;purrAudio.play().catch(()=>{});
+  pInd.classList.add('show');clearTimeout(pIndTimer);resetSleepTimer();
+}
+function stopPet(){
+  if(!purrOn)return;purrOn=false;
+  purrAudio.pause();purrAudio.currentTime=0;
+  petAura.classList.remove('on');setImg(IMG.idle);resetFilter();
+  state='idle';pIndTimer=setTimeout(()=>pInd.classList.remove('show'),550);resetSleepTimer();
+}
+document.addEventListener('pointerdown',e=>{pDown=true;resetSleepTimer();const p=getXY(e);if(overPet(p.x,p.y)){pLast=p;pDist=0;}});
+document.addEventListener('pointermove',e=>{
+  if(!pDown||!pLast)return;const p=getXY(e);
+  if(!overPet(p.x,p.y)){stopPet();pLast=null;return;}
+  const d=Math.hypot(p.x-pLast.x,p.y-pLast.y);pDist+=d;pLast=p;
+  if(d>2.5){startPet();if(pDist>55){pDist=0;spawnHeart(p.x,p.y-30);addTrailPoint(p.x,p.y);}}
+},{passive:true});
+document.addEventListener('pointerup',()=>{pDown=false;pLast=null;stopPet();});
+document.addEventListener('pointercancel',()=>{pDown=false;pLast=null;stopPet();});
+document.addEventListener('touchmove',e=>{
+  if(!pDown||!pLast)return;const p=getXY(e);
+  if(!overPet(p.x,p.y)){stopPet();pLast=null;return;}
+  const d=Math.hypot(p.x-pLast.x,p.y-pLast.y);pDist+=d;pLast=p;
+  if(d>2.5){startPet();if(pDist>55){pDist=0;spawnHeart(p.x,p.y-40);addTrailPoint(p.x,p.y);}}
+},{passive:true});
+
+/* ════════════════════════════════════════
+   TREAT
+════════════════════════════════════════ */
+function giveTreat(){
+  if(state!=='idle'&&state!=='sleeping')return;
+  if(state==='sleeping')wakeUp();state='talking';
+  sfx(['Yes','Yes2','Yes3'][Math.random()*3|0]);setImg(IMG.talk[Math.random()*2|0]);
+  const r=petCont.getBoundingClientRect();
+  for(let i=0;i<5;i++){
+    const el=document.createElement('div');
+    el.style.cssText=`position:fixed;font-size:${22+Math.random()*10}px;left:${r.left+r.width*.3+Math.random()*r.width*.4}px;top:${r.top+r.height*.5}px;pointer-events:none;z-index:450;transition:transform 1s ease,opacity 1s ease;`;
+    el.textContent=['🦴','🎾','🍖'][i%3];document.body.appendChild(el);
+    const tx=(Math.random()-.5)*80;
+    requestAnimationFrame(()=>{el.style.transform=`translate(${tx}px,-110px) rotate(${(Math.random()-.5)*45}deg)`;el.style.opacity='0';});
+    setTimeout(()=>el.remove(),1050);
+  }
+  showBanner('🦴 Yummy!','#ffd93d');
+  setTimeout(()=>{setImg(IMG.idle);state='idle';resetSleepTimer();},1400);
+}
+
+/* ════════════════════════════════════════
+   MIC
+════════════════════════════════════════ */
+async function initMic(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream);
+    const ana=ctx.createAnalyser();ana.fftSize=256;src.connect(ana);
+    const data=new Uint8Array(ana.frequencyBinCount);let last=0;
+    function detect(){
+      ana.getByteFrequencyData(data);
+      const avg=data.reduce((a,b)=>a+b)/data.length,now=Date.now();
+      if(avg>44&&state==='idle'&&now-last>1600){
+        last=now;state='talking';if(state==='sleeping')wakeUp();resetSleepTimer();
+        document.getElementById('mic-text').textContent='Listening 👂';
+        const cat=['laugh','Yes','No','What'][Math.random()*4|0];
+        let snd;
+        if(cat==='Yes')snd=['Yes','Yes2','Yes3'][Math.random()*3|0];
+        else if(cat==='No')snd=['No','No2','No3'][Math.random()*3|0];
+        else if(cat==='laugh')snd=Math.random()>.5?'laugh':'laugh2';
+        else snd='What';
+        sfx(snd);setImg(IMG.talk[Math.random()*2|0]);
+        setTimeout(()=>{setImg(IMG.idle);state='idle';document.getElementById('mic-text').textContent='Ready!';},1500);
+      }requestAnimationFrame(detect);
+    }detect();
+  }catch(e){}
+}
+gc.addEventListener('pointerdown',e=>{resetSleepTimer();});
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 1: LIVE WEATHER SYSTEM
+   Cycles: ☀️ sunny → 🌧 rain → ❄️ snow → ⛈ storm
+   Each mode has its own particle system on weather-canvas
+   + ambient sky/vignette tint changes
+════════════════════════════════════════════════════ */
+const wCv=document.getElementById('weather-canvas'),wCtx=wCv.getContext('2d');
+wCv.width=innerWidth;wCv.height=innerHeight;
+addEventListener('resize',()=>{wCv.width=innerWidth;wCv.height=innerHeight;});
+
+const WEATHERS=[
+  {id:'sunny', icon:'☀️', label:'Sunny',
+   sky:'linear-gradient(180deg,rgba(170,215,255,.50) 0%,rgba(205,232,255,.28) 42%,rgba(255,238,195,.20) 78%,rgba(255,215,155,.38) 100%)',
+   vig:'radial-gradient(ellipse 88% 84% at 50% 50%,transparent 42%,rgba(15,25,55,.60) 100%)'},
+  {id:'rain',  icon:'🌧️', label:'Rainy',
+   sky:'linear-gradient(180deg,rgba(100,120,160,.65) 0%,rgba(130,150,180,.40) 50%,rgba(160,170,190,.30) 100%)',
+   vig:'radial-gradient(ellipse 88% 84% at 50% 50%,transparent 38%,rgba(10,20,45,.75) 100%)'},
+  {id:'snow',  icon:'❄️', label:'Snowy',
+   sky:'linear-gradient(180deg,rgba(200,220,255,.58) 0%,rgba(220,230,255,.35) 50%,rgba(240,245,255,.25) 100%)',
+   vig:'radial-gradient(ellipse 88% 84% at 50% 50%,transparent 40%,rgba(20,30,70,.55) 100%)'},
+  {id:'storm', icon:'⛈️', label:'Storm',
+   sky:'linear-gradient(180deg,rgba(50,55,75,.78) 0%,rgba(70,72,90,.60) 50%,rgba(90,88,100,.45) 100%)',
+   vig:'radial-gradient(ellipse 88% 84% at 50% 50%,transparent 32%,rgba(5,8,25,.88) 100%)'}
+];
+let curWeather=0;
+let wParticles=[];
+let stormInterval=null;
+
+function initWeatherParticles(){
+  wParticles=[];
+  const w=WEATHERS[curWeather];
+  if(w.id==='sunny')return;
+  const count=w.id==='storm'?180:w.id==='rain'?140:90;
+  for(let i=0;i<count;i++){
+    wParticles.push(makeWeatherParticle(w.id,true));
+  }
+}
+
+function makeWeatherParticle(type,spread){
+  const x=Math.random()*innerWidth;
+  const y=spread?Math.random()*innerHeight:-20;
+  if(type==='rain'||type==='storm'){
+    return{x,y,vy:14+Math.random()*8,vx:-1+Math.random()*.5,len:18+Math.random()*14,alpha:.45+Math.random()*.35,w:.8+Math.random()*.8};
+  }else{// snow
+    return{x,y,vy:1.2+Math.random()*1.8,vx:(Math.random()-.5)*.8,r:2+Math.random()*3,alpha:.5+Math.random()*.4,wobble:Math.random()*Math.PI*2,ws:(.02+Math.random()*.03)*(Math.random()>.5?1:-1)};
+  }
+}
+
+function drawWeather(){
+  wCtx.clearRect(0,0,wCv.width,wCv.height);
+  const w=WEATHERS[curWeather];
+  if(w.id==='sunny'){requestAnimationFrame(drawWeather);return;}
+  wParticles.forEach((p,i)=>{
+    if(w.id==='rain'||w.id==='storm'){
+      wCtx.save();wCtx.globalAlpha=p.alpha;
+      wCtx.strokeStyle=w.id==='storm'?'rgba(180,200,255,.7)':'rgba(150,180,220,.65)';
+      wCtx.lineWidth=p.w;wCtx.beginPath();
+      wCtx.moveTo(p.x,p.y);wCtx.lineTo(p.x+p.vx*2,p.y+p.len);
+      wCtx.stroke();wCtx.restore();
+      p.y+=p.vy;p.x+=p.vx;
+      if(p.y>wCv.height+20)wParticles[i]=makeWeatherParticle(w.id,false);
+    }else{
+      wCtx.save();wCtx.globalAlpha=p.alpha;wCtx.fillStyle='rgba(220,235,255,.9)';
+      wCtx.shadowBlur=4;wCtx.shadowColor='rgba(200,220,255,.8)';
+      wCtx.beginPath();wCtx.arc(p.x,p.y,p.r,0,Math.PI*2);wCtx.fill();wCtx.restore();
+      p.y+=p.vy;p.wobble+=p.ws;p.x+=Math.sin(p.wobble)*1.2;
+      if(p.y>wCv.height+10)wParticles[i]=makeWeatherParticle('snow',false);
+    }
+  });
+  requestAnimationFrame(drawWeather);
+}
+drawWeather();
+
+function cycleWeather(){
+  curWeather=(curWeather+1)%WEATHERS.length;
+  applyWeather();
+}
+function applyWeather(){
+  const w=WEATHERS[curWeather];
+  document.getElementById('sky-wash').style.background=w.sky;
+  document.getElementById('vignette').style.background=w.vig;
+  document.getElementById('weather-btn').textContent=w.icon;
+  initWeatherParticles();
+  // Storm lightning
+  clearInterval(stormInterval);
+  if(w.id==='storm'){
+    stormInterval=setInterval(()=>{
+      const lf=document.getElementById('lightning-flash');
+      lf.style.opacity='.45';setTimeout(()=>lf.style.opacity='0',80);
+      // optional: dog reacts
+      if(state==='idle'){
+        setTimeout(()=>{
+          setImg(IMG.talk[0]);sfx('What');
+          setTimeout(()=>setImg(IMG.idle),700);
+        },120);
+      }
+    },4000+Math.random()*6000);
+  }
+  showBanner(`${w.icon} ${w.label}!`,'#fff');
+}
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 2: DYNAMIC SPEECH BUBBLES
+   Dog has idle thoughts, reacts contextually.
+   Random thoughts every ~12s when idle.
+════════════════════════════════════════════════════ */
+const IDLE_THOUGHTS=[
+  '...zoning out 🌙','Wanna play? 🎾','...sniff sniff 👃','Who are you? 👀',
+  'I heard something 👂','...hungry 🦴','Pet me plz 🐾','*tail wag* 🐶',
+  'Is that a squirrel?! 🐿️','...bored 😑','BALL!! 🟢','*yawn* 😪'
+];
+const bubble=document.getElementById('speech-bubble');
+let bubbleTimer=null,bubbleHideTimer=null;
+
+function showBubble(text,duration=2600){
+  clearTimeout(bubbleHideTimer);
+  bubble.textContent=text;
+  bubble.classList.add('show');
+  bubbleHideTimer=setTimeout(()=>bubble.classList.remove('show'),duration);
+}
+
+function scheduleIdleThought(){
+  clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(()=>{
+    if(state==='idle'){
+      showBubble(IDLE_THOUGHTS[Math.random()*IDLE_THOUGHTS.length|0]);
+    }
+    scheduleIdleThought();
+  },10000+Math.random()*8000);
+}
+scheduleIdleThought();
+
+// Context-sensitive reactions — called from hit/pet/treat
+function reactBubble(type){
+  const map={
+    head:['OW!! 😤','My head!!','NOT the face! 😡'],
+    belly:['BELLY RUB!! 😆','hehe that tickles','*squirm*'],
+    hand:['Hey!! ✋','Watch it!!','My paw!!'],
+    leg:['OUCH 🦵','That was my leg!','*yelp*'],
+    pet:['omg yes 🥺','...so good 💕','don\'t stop 🐾','purrr ❤️'],
+    treat:['YESSSS 🦴','GIMME!!','*nom nom nom*','FAVORITE!!! 🍖'],
+    ball:['BALL!!! 🟢','FETCH!! 🎾','THROW IT!!','...........BALL']
+  };
+  const opts=map[type];if(!opts)return;
+  showBubble(opts[Math.random()*opts.length|0],2200);
+}
+
+// Patch hit to show bubble
+const _origHit=hit;
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 3: THROWABLE BALL
+   Drag from bottom-left area to throw at dog.
+   Physics: velocity from drag delta.
+   Dog catches it → happy reaction.
+════════════════════════════════════════════════════ */
+const ball=document.getElementById('ball');
+let ballActive=false,ballDragging=false;
+let bx=0,by=0,bvx=0,bvy=0;
+let bLastX=0,bLastY=0,bPrevX=0,bPrevY=0;
+let ballAnim=null,ballSpawnTimer=null;
+
+function spawnBall(){
+  if(ballActive)return;ballActive=true;
+  bx=80+Math.random()*60;by=innerHeight-120;
+  ball.style.display='flex';ball.style.left=bx+'px';ball.style.top=by+'px';
+  ball.style.transition='';
+  // Bounce-in
+  ball.style.transform='scale(0)';
+  requestAnimationFrame(()=>{ball.style.transition='transform .35s cubic-bezier(.175,.885,.32,1.275)';ball.style.transform='scale(1)';});
+  reactBubble('ball');
+  // Auto-disappear after 12s if not used
+  clearTimeout(ballSpawnTimer);
+  ballSpawnTimer=setTimeout(()=>{if(ballActive)dismissBall();},12000);
+}
+
+function dismissBall(){
+  ballActive=false;ballDragging=false;
+  ball.style.transition='transform .3s ease,opacity .3s ease';
+  ball.style.transform='scale(0)';ball.style.opacity='0';
+  setTimeout(()=>{ball.style.display='none';ball.style.opacity='1';ball.style.transform='';},320);
+  cancelAnimationFrame(ballAnim);
+}
+
+ball.addEventListener('pointerdown',e=>{
+  if(!ballActive)return;
+  e.stopPropagation();
+  ballDragging=true;ball.classList.add('dragging');
+  ball.setPointerCapture(e.pointerId);
+  bPrevX=bLastX=e.clientX;bPrevY=bLastY=e.clientY;
+  cancelAnimationFrame(ballAnim);
+  ball.style.transition='none';
+});
+ball.addEventListener('pointermove',e=>{
+  if(!ballDragging)return;
+  bPrevX=bLastX;bPrevY=bLastY;
+  bLastX=e.clientX;bLastY=e.clientY;
+  bx=e.clientX-26;by=e.clientY-26;
+  ball.style.left=bx+'px';ball.style.top=by+'px';
+});
+ball.addEventListener('pointerup',e=>{
+  if(!ballDragging)return;
+  ballDragging=false;ball.classList.remove('dragging');
+  bvx=(bLastX-bPrevX)*2.2;bvy=(bLastY-bPrevY)*2.2;
+  if(Math.abs(bvx)<2&&Math.abs(bvy)<2){bvx=(Math.random()-.5)*18;bvy=-14;}
+  launchBall();
+});
+
+function launchBall(){
+  let bounces=0;
+  function step(){
+    bvx*=.97;bvy+=.85;bx+=bvx;by+=bvy;
+    // Bounce off walls
+    if(bx<0){bx=0;bvx=Math.abs(bvx)*.6;}
+    if(bx>innerWidth-52){bx=innerWidth-52;bvx=-Math.abs(bvx)*.6;}
+    if(by>innerHeight-80){by=innerHeight-80;bvy=-Math.abs(bvy)*.55;bvx*=.85;bounces++;
+      if(bounces>4||Math.abs(bvy)<2){dismissBall();return;}}
+    ball.style.left=bx+'px';ball.style.top=by+'px';
+    ball.style.transform=`rotate(${bx*.5}deg)`;
+    // Check if ball hit the dog
+    const pr=petCont.getBoundingClientRect();
+    if(bx+26>pr.left&&bx+26<pr.right&&by+26>pr.top&&by+26<pr.bottom){
+      dogCatchBall();return;
+    }
+    ballAnim=requestAnimationFrame(step);
+  }
+  ballAnim=requestAnimationFrame(step);
+}
+
+function dogCatchBall(){
+  dismissBall();
+  if(state==='sleeping')wakeUp();
+  const r=petCont.getBoundingClientRect();
+  // Big happy burst
+  for(let i=0;i<30;i++)spawnParticle(r.left+r.width/2,r.top+r.height/2);
+  confetti(r.left+r.width/2,r.top+r.height*.4);
+  showBanner('🎾 FETCH!!','#6bcb77');
+  reactBubble('ball');
+  setImg(IMG.talk[Math.random()*2|0]);
+  sfx(['Yes','Yes2','Yes3'][Math.random()*3|0]);
+  for(let i=0;i<6;i++)spawnHeart(r.left+r.width*(.2+Math.random()*.6),r.top+r.height*(.2+Math.random()*.5));
+  setTimeout(()=>setImg(IMG.idle),1200);
+  // Respawn ball after a bit
+  setTimeout(spawnBall,5000);
+}
+
+// Periodically spawn the ball when idle
+function scheduleBallSpawn(){
+  setTimeout(()=>{
+    if(state==='idle'&&!ballActive)spawnBall();
+    scheduleBallSpawn();
+  },18000+Math.random()*14000);
+}
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 4: COMBO STREAK FIRE
+   At 7+ combos: flames orbit the dog.
+   Auto clears when combo resets.
+════════════════════════════════════════════════════ */
+const comboFire=document.getElementById('combo-fire');
+const FLAME_POSITIONS=[
+  {bottom:'5%',left:'5%',delay:'.0s'},
+  {bottom:'5%',right:'5%',delay:'.15s'},
+  {top:'10%',left:'8%',delay:'.3s'},
+  {top:'10%',right:'8%',delay:'.45s'},
+  {bottom:'30%',left:'2%',delay:'.6s'},
+  {bottom:'30%',right:'2%',delay:'.75s'},
+];
+// Build flames
+FLAME_POSITIONS.forEach(pos=>{
+  const f=document.createElement('div');f.className='flame';
+  f.textContent='🔥';f.style.animationDelay=pos.delay;
+  Object.assign(f.style,{position:'absolute',fontSize:'28px',
+    bottom:pos.bottom,left:pos.left||'',right:pos.right||'',
+    animationDuration:`.${6+Math.random()*4|0}s`});
+  comboFire.appendChild(f);
+});
+
+let fireActive=false;
+function updateComboFire(){
+  if(hitCount>=7&&!fireActive){
+    fireActive=true;comboFire.classList.add('on');
+  }else if(hitCount===0&&fireActive){
+    fireActive=false;comboFire.classList.remove('on');
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 5: DAY / NIGHT CYCLE
+   Real slow ambient shift over ~6 mins.
+   Dawn → Day → Dusk → Night → Dawn
+   Stars canvas alpha rises at night.
+   Sky colour, vignette, time badge update.
+════════════════════════════════════════════════════ */
+const PHASES=[
+  {name:'Dawn 🌅',  skyTop:'rgba(255,200,120,.55)',skyBot:'rgba(255,160,80,.48)', vigAlpha:.55, starAlpha:.3},
+  {name:'Day ☀️',   skyTop:'rgba(170,215,255,.50)',skyBot:'rgba(255,215,155,.38)',vigAlpha:.60, starAlpha:.05},
+  {name:'Dusk 🌆',  skyTop:'rgba(200,100,80,.52)', skyBot:'rgba(255,120,60,.48)', vigAlpha:.68, starAlpha:.4},
+  {name:'Night 🌙', skyTop:'rgba(20,30,80,.78)',   skyBot:'rgba(10,15,50,.88)',   vigAlpha:.88, starAlpha:.9},
+];
+let cyclePhase=1; // start at Day
+let cycleT=0;const CYCLE_SPEED=1/(60*90); // full cycle over ~90 seconds per phase
+
+const starCv=document.getElementById('star-canvas');
+let starGlobalAlpha=PHASES[1].starAlpha;
+
+function tickDayNight(){
+  if(curWeather!==0){requestAnimationFrame(tickDayNight);return;} // weather overrides sky
+  cycleT+=CYCLE_SPEED;
+  if(cycleT>=1){cycleT=0;cyclePhase=(cyclePhase+1)%PHASES.length;
+    document.getElementById('time-badge').textContent=PHASES[cyclePhase].name;}
+  const cur=PHASES[cyclePhase],nxt=PHASES[(cyclePhase+1)%PHASES.length];
+  const t=cycleT;
+  // Lerp star alpha
+  starGlobalAlpha=cur.starAlpha+(nxt.starAlpha-cur.starAlpha)*t;
+  starCv.style.opacity=starGlobalAlpha;
+  // Tint top-light
+  const tl=document.getElementById('top-light');
+  tl.style.opacity=cyclePhase===3?'0.04':'0.13';
+  requestAnimationFrame(tickDayNight);
+}
+requestAnimationFrame(tickDayNight);
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 6: SPARKLE TRAIL while petting
+   As your finger/mouse moves over the dog,
+   it leaves a glittery star trail on a dedicated canvas.
+   Particles fade quickly — felt, not permanent.
+════════════════════════════════════════════════════ */
+const tCv=document.getElementById('trail-canvas'),tCtx=tCv.getContext('2d');
+tCv.width=innerWidth;tCv.height=innerHeight;
+addEventListener('resize',()=>{tCv.width=innerWidth;tCv.height=innerHeight;});
+
+let trailPts=[];
+const TRAIL_COLORS=['#ff9ff3','#ffd93d','#c77dff','#48dbfb','#ff6b9d','#fff'];
+
+function addTrailPoint(x,y){
+  for(let i=0;i<5;i++){
+    trailPts.push({
+      x:x+(Math.random()-.5)*22,y:y+(Math.random()-.5)*22,
+      r:3+Math.random()*5,life:1,
+      c:TRAIL_COLORS[Math.random()*TRAIL_COLORS.length|0],
+      vx:(Math.random()-.5)*2.5,vy:-1-Math.random()*2,
+      decay:.028+Math.random()*.022
+    });
+  }
+}
+
+function animTrail(){
+  tCtx.clearRect(0,0,tCv.width,tCv.height);
+  trailPts=trailPts.filter(p=>p.life>0);
+  trailPts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;p.r*=.97;
+    tCtx.save();
+    tCtx.globalAlpha=p.life;
+    tCtx.fillStyle=p.c;
+    tCtx.shadowBlur=10;tCtx.shadowColor=p.c;
+    // Star shape
+    tCtx.beginPath();
+    for(let j=0;j<10;j++){
+      const a=j/10*Math.PI*2,r=j%2?p.r*.4:p.r;
+      j?tCtx.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r)
+       :tCtx.moveTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r);
+    }
+    tCtx.closePath();tCtx.fill();
+    tCtx.restore();
+  });
+  requestAnimationFrame(animTrail);
+}
+animTrail();
+
+/* ════════════════════════════════════════════════════
+   ✦ NEW FEATURE 6b: PHOTO BOOTH 📸
+   Takes a "snapshot" — draws game state onto a canvas
+   with a Polaroid frame and a random cute caption.
+   Shows in an overlay. User can long-press to save.
+════════════════════════════════════════════════════ */
+const CAPTIONS=['🐾 Best buds forever!','📸 Caught in the act!','🌟 Look at this good boy!','💕 Besties for life','🎉 Having the time of my life!','😴 Just vibing...','🎾 Ready to play!','✨ A moment to treasure'];
+
+function takePhoto(){
+  // Flash
+  const pf=document.getElementById('photo-flash');
+  pf.style.opacity='1';setTimeout(()=>pf.style.opacity='0',120);
+
+  setTimeout(()=>{
+    const pc=document.getElementById('photo-canvas');
+    const W=Math.min(innerWidth*.82,420);const H=W*.85;
+    pc.width=W;pc.height=H;
+    const cx=pc.getContext('2d');
+
+    // Background — grab dominant sky colour
+    const grad=cx.createLinearGradient(0,0,0,H);
+    if(curWeather===3){grad.addColorStop(0,'#1a1a3a');grad.addColorStop(1,'#0a0a20');}
+    else if(curWeather===1){grad.addColorStop(0,'#667799');grad.addColorStop(1,'#445577');}
+    else if(curWeather===2){grad.addColorStop(0,'#ccd8f5');grad.addColorStop(1,'#e8eeff');}
+    else if(cyclePhase===3){grad.addColorStop(0,'#101840');grad.addColorStop(1,'#0a1030');}
+    else if(cyclePhase===2){grad.addColorStop(0,'#c86450');grad.addColorStop(1,'#ff8850');}
+    else{grad.addColorStop(0,'#aad8ff');grad.addColorStop(1,'#ffd999');}
+    cx.fillStyle=grad;cx.fillRect(0,0,W,H);
+
+    // Ground strip
+    cx.fillStyle='rgba(60,120,60,.35)';cx.fillRect(0,H*.78,W,H*.22);
+
+    // Dog image centred
+    const dogEl=document.getElementById('pet-img');
+    try{
+      cx.drawImage(dogEl,W*.15,H*.05,W*.7,H*.78);
+    }catch(e){}
+
+    // Vignette
+    const vg=cx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.7);
+    vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.35)');
+    cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+
+    // Weather emoji watermark
+    cx.font=`${W*.08}px serif`;cx.globalAlpha=.55;
+    cx.fillText(WEATHERS[curWeather].icon,W*.04,H*.1);
+    cx.globalAlpha=1;
+
+    // Caption
+    document.getElementById('photo-caption').textContent=
+      CAPTIONS[Math.random()*CAPTIONS.length|0];
+
+    document.getElementById('photo-overlay').classList.add('show');
+  },180);
+}
+function closePhoto(){document.getElementById('photo-overlay').classList.remove('show');}
+
+/* ════════════════════════════════════════
+   PATCH hit() to bubble + combo fire
+════════════════════════════════════════ */
+// Wrap hitbox handlers to also fire bubble
+['head','hand','belly','leg'].forEach(t=>{
+  const el=document.getElementById(t+'-hit');
+  const orig=el.onpointerdown;
+  el.onpointerdown=e=>{reactBubble(t);if(orig)orig.call(el,e);};
+});
+// Wrap treat
+const origTreat=giveTreat;
+window.giveTreat=function(){reactBubble('treat');origTreat();};
+
+/* ════════════════════════════════════════════════════
+   ✦ GLOBAL ANIM TOGGLE
+════════════════════════════════════════════════════ */
+let animsEnabled=true;
+function toggleAnims(){
+  animsEnabled=!animsEnabled;
+  document.body.classList.toggle('anims-off',!animsEnabled);
+  const btn=document.getElementById('anim-btn');
+  btn.textContent=animsEnabled?'✨':'🚫';
+  btn.classList.toggle('off',!animsEnabled);
+  showBanner(animsEnabled?'✨ Animations ON':'🚫 Animations OFF',animsEnabled?'#ffd93d':'#aaa');
+}
+
+/* ════════════════════════════════════════════════════
+   ✦ MOOD SYSTEM
+   Mood bar affects dog's appearance + grants special events
+════════════════════════════════════════════════════ */
+let mood=55; // 0-100
+const MOOD_EMOJIS=[[0,'😡'],[20,'😢'],[35,'😟'],[50,'😐'],[65,'😊'],[80,'😄'],[95,'🥳']];
+const moodFill=document.getElementById('mood-bar-fill');
+const moodEmoji=document.getElementById('mood-emoji');
+
+function setMood(delta){
+  mood=Math.max(0,Math.min(100,mood+delta));
+  moodFill.style.width=mood+'%';
+  // Color based on mood
+  if(mood<30)moodFill.style.background='linear-gradient(90deg,#ff4757,#ff6b6b)';
+  else if(mood<60)moodFill.style.background='linear-gradient(90deg,#ff9f43,#ffd93d)';
+  else moodFill.style.background='linear-gradient(90deg,#6bcb77,#48dbfb)';
+  // Emoji
+  const em=[...MOOD_EMOJIS].reverse().find(([v])=>mood>=v);
+  moodEmoji.textContent=em?em[1]:'😐';
+  // Dog appearance
+  if(mood>=95&&!petImg.classList.contains('ecstatic')){
+    petImg.classList.add('ecstatic');setTimeout(()=>petImg.classList.remove('ecstatic'),5000);
+    showBanner('🌈 ECSTATIC!! 🌈','#ffd93d');
+    const r=petCont.getBoundingClientRect();
+    for(let i=0;i<40;i++)setTimeout(()=>spawnParticle(r.left+Math.random()*r.width,r.top+Math.random()*r.height),i*60);
+  }
+  if(mood<15&&!petImg.classList.contains('grumpy')){
+    petImg.classList.add('grumpy');
+    showBanner('😡 GRUMPY!!','#ff4757');
+    setTimeout(()=>petImg.classList.remove('grumpy'),4000);
+  }
+}
+
+// Patch hit to reduce mood
+const _origHitForMood=hit;
+window.hit=function(imgPool,x,y,type){_origHitForMood(imgPool,x,y,type);setMood(-3);};
+// Patch petting to increase mood
+const _origStartPet=startPet;
+window.startPet=function(){_origStartPet();};
+setInterval(()=>{if(state==='petting')setMood(+1);},400);
+// Patch treat to boost mood
+const _origGiveTreat=giveTreat;
+window.giveTreat=function(){_origGiveTreat();setMood(+12);};
+// Idle mood drift down slowly
+setInterval(()=>{if(state==='idle')setMood(-.4);},3000);
+
+/* ════════════════════════════════════════════════════
+   ✦ BUTTERFLY MINI-GAME
+   Butterflies (and other critters) randomly fly across the screen.
+   Click/tap them for +mood, particles, and a little "Got it!" pop.
+════════════════════════════════════════════════════ */
+const CRITTER_TYPES=['🦋','🐝','🌟','💫','🍀','🎈','⭐','🐞','🌸','🦎'];
+let activeButterflies=[];
+
+function spawnButterfly(){
+  const el=document.createElement('div');
+  el.className='butterfly';
+  const type=CRITTER_TYPES[Math.random()*CRITTER_TYPES.length|0];
+  el.textContent=type;
+  const fromLeft=Math.random()>.5;
+  const startX=fromLeft?-50:innerWidth+50;
+  const startY=80+Math.random()*(innerHeight-200);
+  const targetX=fromLeft?innerWidth+100:-100;
+  const targetY=startY+(Math.random()-.5)*180;
+  el.style.left=startX+'px';
+  el.style.top=startY+'px';
+  el.style.fontSize=(22+Math.random()*18)+'px';
+  if(!fromLeft)el.style.transform='scaleX(-1)';
+  document.body.appendChild(el);
+  activeButterflies.push(el);
+
+  // Physics-driven flight
+  let x=startX,y=startY,wobbleT=0;
+  let caught=false;
+  const speed=2.2+Math.random()*2.5;
+  const dir=fromLeft?1:-1;
+
+  function flyStep(){
+    if(caught)return;
+    wobbleT+=0.06;
+    x+=speed*dir;
+    y+=(targetY-y)*.022+Math.sin(wobbleT)*1.8;
+    el.style.left=x+'px';
+    el.style.top=y+'px';
+    // Off screen?
+    if(x<-100||x>innerWidth+100){el.remove();activeButterflies=activeButterflies.filter(b=>b!==el);return;}
+    requestAnimationFrame(flyStep);
+  }
+  flyStep();
+
+  // Click to catch
+  el.addEventListener('pointerdown',e=>{
+    if(caught)return;caught=true;e.stopPropagation();
+    el.style.pointerEvents='none';
+    el.style.transition='transform .2s, opacity .2s';
+    el.style.transform+=' scale(2)';
+    el.style.opacity='0';
+    setTimeout(()=>{el.remove();activeButterflies=activeButterflies.filter(b=>b!==el);},200);
+    // Reward
+    setMood(+8);
+    for(let i=0;i<18;i++)spawnParticle(e.clientX,e.clientY);
+    const pop=document.createElement('div');
+    pop.className='gotit-pop';
+    pop.textContent=['Got it! 🦋','Nice catch! ⭐','YOINK! 🎉','BOOM! 💥'][Math.random()*4|0];
+    pop.style.cssText=`left:${e.clientX-50}px;top:${e.clientY-20}px;`;
+    document.body.appendChild(pop);setTimeout(()=>pop.remove(),800);
+    sfx(['Yes','Yes2'][Math.random()*2|0]);
+    if(state==='idle')reactBubble('treat');
+  });
+}
+
+function scheduleButterflySpawn(){
+  setTimeout(()=>{
+    if(activeButterflies.length<4){
+      const count=1+Math.floor(Math.random()*3);
+      for(let i=0;i<count;i++)setTimeout(spawnButterfly,i*600);
+    }
+    scheduleButterflySpawn();
+  },15000+Math.random()*18000);
+}
+// First butterfly soon
+setTimeout(spawnButterfly,5000);
+scheduleButterflySpawn();
+
+/* ════════════════════════════════════════════════════
+   ✦ CREATIVE STUDIO
+   New panel with emoji objects that have built-in life animations.
+   Each category shows different objects.
+   Size slider controls placed object size.
+════════════════════════════════════════════════════ */
+const STUDIO_CATS={
+  fun:[
+    {e:'🎉',n:'Confetti',a:'prop-bounce'},{e:'🎊',n:'Popper',a:'prop-wobble'},
+    {e:'🎈',n:'Balloon',a:'prop-float'},{e:'🎠',n:'Carousel',a:'prop-spin'},
+    {e:'🎪',n:'Tent',a:'prop-sway'},{e:'🎭',n:'Theater',a:'prop-pulse'},
+    {e:'🎮',n:'Game',a:'prop-bounce'},{e:'🎸',n:'Guitar',a:'prop-wobble'},
+    {e:'🎺',n:'Trumpet',a:'prop-sway'},{e:'🎻',n:'Violin',a:'prop-float'},
+    {e:'🥁',n:'Drums',a:'prop-bounce'},{e:'🎷',n:'Sax',a:'prop-wobble'},
+  ],
+  nature:[
+    {e:'🌈',n:'Rainbow',a:'prop-float'},{e:'🌙',n:'Moon',a:'prop-pulse'},
+    {e:'⭐',n:'Star',a:'prop-spin'},{e:'🌺',n:'Flower',a:'prop-sway'},
+    {e:'🌊',n:'Wave',a:'prop-wobble'},{e:'🌋',n:'Volcano',a:'prop-bounce'},
+    {e:'🦋',n:'Butterfly',a:'prop-float'},{e:'🐝',n:'Bee',a:'prop-wobble'},
+    {e:'🌵',n:'Cactus',a:'prop-sway'},{e:'🍄',n:'Mushroom',a:'prop-bounce'},
+    {e:'🌸',n:'Blossom',a:'prop-float'},{e:'🌴',n:'Palm',a:'prop-sway'},
+    {e:'🦄',n:'Unicorn',a:'prop-hop'},{e:'🐉',n:'Dragon',a:'prop-float'},
+  ],
+  food:[
+    {e:'🍕',n:'Pizza',a:'prop-spin'},{e:'🍦',n:'Ice Cream',a:'prop-sway'},
+    {e:'🍩',n:'Donut',a:'prop-spin'},{e:'🎂',n:'Cake',a:'prop-bounce'},
+    {e:'🍔',n:'Burger',a:'prop-wobble'},{e:'🌮',n:'Taco',a:'prop-sway'},
+    {e:'🍜',n:'Ramen',a:'prop-float'},{e:'🍣',n:'Sushi',a:'prop-spin'},
+    {e:'🍰',n:'Slice',a:'prop-pulse'},{e:'🧁',n:'Cupcake',a:'prop-bounce'},
+    {e:'🥞',n:'Pancakes',a:'prop-float'},{e:'🍿',n:'Popcorn',a:'prop-wobble'},
+  ],
+  magic:[
+    {e:'🔮',n:'Crystal',a:'prop-pulse'},{e:'💎',n:'Diamond',a:'prop-spin'},
+    {e:'🌀',n:'Vortex',a:'prop-spin'},{e:'✨',n:'Sparkle',a:'prop-float'},
+    {e:'🚀',n:'Rocket',a:'prop-hop'},{e:'🛸',n:'UFO',a:'prop-float'},
+    {e:'🌠',n:'Comet',a:'prop-wobble'},{e:'🎆',n:'Firework',a:'prop-pulse'},
+    {e:'🧿',n:'Amulet',a:'prop-spin'},{e:'⚡',n:'Bolt',a:'prop-bounce'},
+    {e:'🌌',n:'Galaxy',a:'prop-spin'},{e:'🔯',n:'Hex Star',a:'prop-pulse'},
+  ]
+};
+let currentTab='fun';
+let studioOpen=false;
+
+function renderStudio(){
+  const container=document.getElementById('studio-objects');
+  container.innerHTML='';
+  (STUDIO_CATS[currentTab]||STUDIO_CATS.fun).forEach(item=>{
+    const div=document.createElement('div');
+    div.className='studio-item';
+    div.innerHTML=`<span class="si-emoji">${item.e}</span><span class="si-name">${item.n}</span>`;
+    div.title=`Drop ${item.n} onto the scene`;
+    div.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      placeEmojiProp(item.e,item.a,e.clientX,e.clientY);
+    });
+    container.appendChild(div);
+  });
+}
+
+function switchTab(btn,tab){
+  document.querySelectorAll('.studio-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentTab=tab;
+  renderStudio();
+}
+
+function toggleStudio(){
+  studioOpen=!studioOpen;
+  document.getElementById('studio-panel').classList.toggle('open',studioOpen);
+  document.getElementById('studio-btn').style.background=studioOpen
+    ?'linear-gradient(135deg,#4d96ff,#6bcb77)'
+    :'linear-gradient(135deg,#c77dff,#4d96ff)';
+}
+
+// Initialize studio
+renderStudio();
+
+/* ════════════════════════════════════════════════════
+   ✦ EMOJI PROPS (placed from Creative Studio)
+════════════════════════════════════════════════════ */
+
+function placeEmojiProp(emoji,animClass,startX,startY){
+  const size=parseInt(document.getElementById('studio-size').value)||80;
+  const el=document.createElement('div');
+  el.className='emoji-prop '+animClass;
+  el.textContent=emoji;
+  el.style.cssText=`font-size:${size}px;left:${startX-size/2}px;top:${startY-size/2}px;width:${size+20}px;height:${size+20}px;position:absolute;`;
+  document.getElementById('game-content').appendChild(el);
+
+  // Spawn-in
+  el.style.transform='scale(0)';
+  requestAnimationFrame(()=>{
+    el.style.transition='transform .32s cubic-bezier(.175,.885,.32,1.275)';
+    el.style.transform='';
+  });
+  for(let i=0;i<10;i++)spawnParticle(startX,startY);
+
+  let epDragging=false,epOff={x:0,y:0};
+  let pinchInitDist=0,pinchInitSize=size;
+
+  el.onpointerdown=e=>{
+    e.preventDefault();e.stopPropagation();
+    // Select this as the active emoji prop
+    if(activeProp)activeProp.classList.remove('selected');
+    if(activeEmojiP&&activeEmojiP!==el)activeEmojiP.classList.remove('selected');
+    activeProp=null;activeEmojiP=el;
+    el.classList.add('selected');
+    document.getElementById('prop-actions').style.display='flex';
+    const dogBtn=document.querySelector('.act-btn.dog');
+    if(dogBtn)dogBtn.textContent=el.classList.contains('on-dog')?'🌍 Detach':'🐾 On Dog';
+    epDragging=true;
+    if(el.classList.contains('on-dog')){
+      const dr=petCont.getBoundingClientRect();
+      epOff.x=e.clientX-(parseFloat(el.style.left)/100*dr.width+dr.left);
+      epOff.y=e.clientY-(parseFloat(el.style.top)/100*dr.height+dr.top);
+    } else {
+      epOff.x=e.clientX-el.offsetLeft;epOff.y=e.clientY-el.offsetTop;
+    }
+    el.setPointerCapture(e.pointerId);
+  };
+  el.onpointermove=e=>{
+    if(!epDragging||activeEmojiP!==el)return;
+    if(el.classList.contains('on-dog')){
+      const dr=petCont.getBoundingClientRect();
+      el.style.left=((e.clientX-epOff.x-dr.left)/dr.width*100).toFixed(1)+'%';
+      el.style.top=((e.clientY-epOff.y-dr.top)/dr.height*100).toFixed(1)+'%';
+    } else {
+      el.style.left=(e.clientX-epOff.x)+'px';el.style.top=(e.clientY-epOff.y)+'px';
+    }
+  };
+  el.onpointerup=e=>{
+    epDragging=false;
+    // Auto-snap to dog if overlapping >45%
+    if(!el.classList.contains('on-dog')){
+      const pr=el.getBoundingClientRect(),dr=petCont.getBoundingClientRect();
+      const ox=Math.max(0,Math.min(pr.right,dr.right)-Math.max(pr.left,dr.left));
+      const oy=Math.max(0,Math.min(pr.bottom,dr.bottom)-Math.max(pr.top,dr.top));
+      if((ox*oy)/((pr.right-pr.left)*(pr.bottom-pr.top))>0.45){
+        activeEmojiP=el;attachPropToDog();
+      }
+    }
+  };
+
+  // Pinch resize
+  el.ontouchstart=e=>{
+    if(e.touches.length===2){
+      pinchInitDist=Math.hypot(e.touches[0].pageX-e.touches[1].pageX,e.touches[0].pageY-e.touches[1].pageY);
+      pinchInitSize=parseInt(el.style.fontSize)||80;
+    }
+  };
+  el.ontouchmove=e=>{
+    if(e.touches.length===2){
+      const d=Math.hypot(e.touches[0].pageX-e.touches[1].pageX,e.touches[0].pageY-e.touches[1].pageY);
+      const ns=Math.max(20,pinchInitSize*(d/pinchInitDist));
+      el.style.fontSize=ns+'px';
+    }
+  };
+  el.onwheel=e=>{e.preventDefault();
+    const cur=parseInt(el.style.fontSize)||80;
+    el.style.fontSize=Math.max(20,cur+(e.deltaY<0?8:-8))+'px';
+  };
+
+  // Double-click: cycle animation
+  el.addEventListener('dblclick',()=>{
+    LIFE_ANIMS_ALL.forEach(a=>el.classList.remove(a));
+    el.classList.add(LIFE_ANIMS_ALL[Math.random()*LIFE_ANIMS_ALL.length|0]);
+  });
+}
+
+function selectEmojiProp(el){selectProp(el);} // alias, kept for safety
+function closeEmojiControls(){closeAllControls();}
+
+// Close studio when clicking canvas (but not when clicking a prop)
+gc.addEventListener('pointerdown',e=>{
+  if(studioOpen&&e.target===gc)toggleStudio();
+  if(e.target===gc)closeAllControls();
+  resetSleepTimer();
+});
+
+function startGame(){
+  const ov=document.getElementById('start-overlay');
+  ov.style.transition='opacity .58s ease';ov.style.opacity='0';
+  setTimeout(()=>ov.style.display='none',620);
+  sfx('Hello');initMic();
+  setTimeout(()=>showBubble('Hello!! 👋',2400),2200);
+  setTimeout(spawnBall,8000);
+  scheduleBallSpawn();
+}
+</script>
+</body>
+</html>
